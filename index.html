@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Söz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Söz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+@font-face{font-family:'Newsreader';src:url('fonts/Newsreader.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:'Newsreader';src:url('fonts/Newsreader-Italic.ttf') format('truetype');font-style:italic;font-weight:200 800;font-display:swap}
+</style>
+<style>
+/*
+VOICE: quiet, reverent, warm; a prayer book you carry, not a feed
+IDEA: an illuminated page: classic sacred art, a glowing gold cross, text set like a book
+PICTURE: public-domain paintings and engravings, warmed toward gold, fading into the page
+COLOUR and TYPE: white and warm stone, ink, one gold family; Newsreader for scripture and titles, system UI font for controls
+LAYOUT: iOS-native phone app: large titles, inset lists, floating glass tab bar, sheets from below
+*/
+:root{color-scheme:light;
+  --bg:#FFFFFF;--surface:#F4F3F0;--surface2:#ECEAE5;--ink:#16161A;--ink2:rgba(22,22,26,.62);--ink3:rgba(22,22,26,.42);
+  --line:rgba(22,22,26,.12);--gold:#D4A63F;--goldtext:#8A6516;--goldsoft:#F8EDCF;--green:#2F7D4F;--danger:#B3261E;
+  --glass:rgba(255,255,255,.8);--shadow:0 8px 30px rgba(22,22,26,.10);--card:#FFFFFF;--hl-gold:#F8EDCF;--hl-blue:#DCE8F7;--hl-green:#DDF0E3;
+  --serif:'Newsreader',Georgia,serif;--sans:-apple-system,'SF Pro Text','Inter',system-ui,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+.dark{color-scheme:dark;--bg:#15130F;--surface:#211E19;--surface2:#2B2721;--ink:#F3EFE6;--ink2:rgba(243,239,230,.66);--ink3:rgba(243,239,230,.45);
+  --line:rgba(243,239,230,.13);--goldtext:#E2BC62;--goldsoft:#3A3020;--glass:rgba(33,30,25,.78);--shadow:0 8px 30px rgba(0,0,0,.45);--card:#211E19;
+  --hl-gold:#4A3B1C;--hl-blue:#22344A;--hl-green:#1F3A2A;--green:#5DBB85}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform 160ms var(--ease),opacity 160ms ease}
+button:active,a.tap:active,.tap:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:inherit}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(110px + var(--safeb));overscroll-behavior:contain}
+.screen[hidden]{display:none}
+.serif{font-family:var(--serif)}
+h1.big{margin:0;font:500 40px/44px var(--serif);letter-spacing:-.6px}
+h2.sec{margin:0;font:500 24px/30px var(--serif)}
+.sub{font-size:15px;color:var(--ink2)}
+.small{font-size:13px;color:var(--ink2)}
+.gold{color:var(--goldtext)}
+.pad{padding:0 20px}
+.hdr{position:relative;padding:calc(100px + var(--safet)) 20px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.cross{position:absolute;left:50%;top:calc(46px + var(--safet));margin-left:-14px;overflow:visible;z-index:3;filter:drop-shadow(0 0 4px rgba(240,190,80,.9)) drop-shadow(0 0 14px rgba(240,190,80,.55))}
+.cross.anim{animation:glow 1800ms var(--ease) 700ms both}
+.cross.anim path{stroke-dasharray:40;animation:draw 700ms var(--ease) both}
+.cross.anim path+path{animation-delay:280ms}
+@keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes glow{0%{filter:drop-shadow(0 0 0 rgba(240,190,80,0)) drop-shadow(0 0 0 rgba(240,190,80,0))}35%{filter:drop-shadow(0 0 6px rgba(240,190,80,1)) drop-shadow(0 0 24px rgba(240,190,80,.9))}100%{filter:drop-shadow(0 0 4px rgba(240,190,80,.9)) drop-shadow(0 0 14px rgba(240,190,80,.55))}}
+.rise{animation:rise 700ms var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.hero{position:absolute;left:0;right:0;top:0;height:calc(330px + var(--safet));overflow:hidden;pointer-events:none}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:sepia(.45) saturate(1.3) brightness(1.04) contrast(.95);animation:heroIn 1400ms var(--ease) both}
+.dark .hero img{filter:sepia(.5) saturate(1.2) brightness(.62) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--bg) 85%,transparent) 80%,var(--bg))}
+@keyframes heroIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border-radius:24px}
+.list{margin:0 20px}
+.row{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-bottom:.5px solid var(--line);text-decoration:none;width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;display:flex;flex-direction:column}
+.chev{width:8px;height:14px;flex:none;stroke:var(--ink3)}
+.pill{height:44px;padding:0 20px;border-radius:22px;background:var(--gold);color:#16161A;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pill.ghost{background:var(--surface);color:var(--ink)}
+.pill.block{width:100%;height:52px;border-radius:26px;font-size:17px}
+.icon-btn{width:44px;height:44px;border-radius:22px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{stroke:var(--ink)}
+.chip{height:38px;padding:0 15px;border-radius:19px;background:var(--surface);font-size:14px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--gold);color:#16161A}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.check{width:26px;height:26px;border-radius:13px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;transition:background 200ms ease,border-color 200ms ease}
+.check.next{border-color:var(--gold)}
+.check.done{background:var(--gold);border-color:var(--gold)}
+.week{display:flex;justify-content:space-between}
+.week span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink2)}
+.week i{width:26px;height:26px;border-radius:13px;background:var(--surface);display:block}
+.week i.on{background:var(--gold)}
+.week .today{color:var(--ink);font-weight:600}
+.week .today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--gold)}
+.tabbar{position:absolute;left:16px;right:16px;bottom:calc(16px + var(--safeb));height:64px;border-radius:32px;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow);border:.5px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:20}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--ink3);width:72px;height:56px;justify-content:center}
+.tabbar button svg{stroke:currentColor}
+.tabbar button.on{color:var(--goldtext)}
+/* overlays */
+.layer{position:absolute;inset:0;z-index:40;pointer-events:none}
+.page{position:absolute;inset:0;background:var(--bg);overflow-y:auto;overflow-x:hidden;pointer-events:auto;transform:translateX(100%);transition:transform 380ms var(--drawer);padding-bottom:calc(40px + var(--safeb))}
+.page.in{transform:none}
+.page.under{transform:translateX(-25%)}
+.pagebar{position:sticky;top:0;z-index:5;height:calc(92px + var(--safet));padding:calc(44px + var(--safet)) 8px 4px;display:flex;align-items:center;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--line)}
+.pagebar .cross{top:calc(6px + var(--safet));transform:scale(.8);transform-origin:50% 0}
+.pagebar .back{height:44px;min-width:64px;display:flex;align-items:center;gap:2px;padding:0 10px;color:var(--goldtext);font-size:17px}
+.pagebar .title{flex:1;text-align:center;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pagebar .act{min-width:64px;display:flex;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(10,8,4,.38);opacity:0;transition:opacity 300ms ease;pointer-events:auto}
+.scrim.in{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 20px calc(24px + var(--safeb));transform:translateY(100%);transition:transform 380ms var(--drawer);pointer-events:auto;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+.sheet.in{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.toast{position:absolute;left:50%;bottom:calc(96px + var(--safeb));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity 200ms ease,transform 300ms var(--ease);z-index:90;pointer-events:none;width:max-content;max-width:calc(100% - 48px);text-align:center;line-height:1.35}
+.toast.in{opacity:1;transform:translate(-50%,0)}
+/* reader */
+.reader{padding:8px 26px 0;font:400 var(--rs,20px)/1.6 var(--serif)}
+.reader .chnum{text-align:center;font-size:48px;line-height:52px;margin:8px 0 2px}
+.reader .head{text-align:center;font-style:italic;color:var(--goldtext);font-size:17px;margin-bottom:18px}
+.v{display:inline;border-radius:5px;transition:background 200ms ease;cursor:pointer;white-space:pre-line;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 0}
+.v sup{font:600 10px var(--sans);color:var(--goldtext);margin:0 4px 0 2px;vertical-align:super}
+.v.hl-gold{background:var(--hl-gold)}.v.hl-blue{background:var(--hl-blue)}.v.hl-green{background:var(--hl-green)}
+.v.has-study sup{color:var(--bg);background:var(--gold);border-radius:4px;padding:0 3px}
+.v.sel{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
+.v.speak{background:var(--goldsoft)}
+.jw{color:var(--jw,inherit)}
+.para{display:block;height:10px}
+.poem .v{display:block;margin-bottom:10px;padding-left:1.1em;text-indent:-1.1em}
+.streak{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600;color:var(--goldtext);height:36px;padding:0 12px;border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.note-dot{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--gold);margin:0 3px 2px;vertical-align:middle}
+.fn{font:600 11px var(--sans);color:var(--goldtext);vertical-align:super;padding:0 2px}
+.actionbar{position:absolute;left:12px;right:12px;bottom:calc(92px + var(--safeb));background:var(--ink);color:var(--bg);border-radius:18px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(20px) scale(.96);opacity:0;transition:transform 260ms var(--ease),opacity 200ms ease;pointer-events:none;transform-origin:50% 100%}
+.actionbar.in{transform:none;opacity:1;pointer-events:auto}
+.actionbar button{height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--bg)}
+.actionbar .sw{width:44px;display:flex;align-items:center;justify-content:center}
+.actionbar .sw i{width:22px;height:22px;border-radius:11px;display:block}
+.navrow{display:flex;gap:10px;padding:26px 20px 0}
+.navrow button{flex:1}
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grid button{height:48px;border-radius:12px;background:var(--surface);font-size:15px;font-weight:500}
+.grid button.read{background:var(--goldsoft);color:var(--goldtext)}
+.bookgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bookgrid button{min-height:48px;border-radius:12px;background:var(--surface);font-size:15px;text-align:left;padding:8px 12px}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:36px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* carousels */
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start;flex:none}
+.story{width:250px;height:196px;border-radius:20px;overflow:hidden;position:relative;color:#fff;text-align:left;display:block}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(1.2)}
+.story::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(20,16,8,.8))}
+.story .t{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:flex;flex-direction:column;gap:2px}
+.story .n{font-size:13px;font-weight:600;color:#F2D27A}
+.story .h{font:400 24px/27px var(--serif)}
+.story .r{font-size:13px;color:rgba(255,255,255,.82)}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;text-align:center}
+.person img{width:66px;height:66px;border-radius:33px;object-fit:cover;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--gold)}
+.person b{font-size:13px;font-weight:500}
+.person span{font-size:11px;color:var(--ink3);margin-top:-4px}
+.banner{display:flex;border-radius:20px;background:var(--surface);overflow:hidden;min-height:104px;text-align:left;width:100%}
+.banner img{width:104px;object-fit:cover;flex:none}
+.banner .t{flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.banner .h{font:400 21px/25px var(--serif)}
+.pic{width:100%;height:240px;object-fit:cover;display:block;filter:sepia(.3) saturate(1.15)}
+.prose{font:400 18px/1.6 var(--serif)}
+.quote{font:400 22px/1.4 var(--serif)}
+details.qa{border-bottom:.5px solid var(--line);padding:4px 0}
+details.qa summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;font-weight:600;font-size:16px;cursor:pointer}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa[open] summary .chev{transform:rotate(90deg)}
+details.qa .chev{transition:transform 200ms var(--ease)}
+.opt{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;border-top:.5px solid var(--line);font-size:17px;padding:6px 0}
+.opt.right{color:var(--green);font-weight:600}
+.opt.dim{color:var(--ink3)}
+.progress{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width 500ms var(--ease)}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 6px;border-radius:18px;background:var(--surface)}
+.badge .m{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:var(--surface2)}
+.badge.got .m{background:var(--gold);box-shadow:0 0 18px rgba(240,190,80,.55)}
+.badge b{font-size:13px}
+.badge span{font-size:11px;color:var(--ink2);line-height:1.3}
+.field{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--surface);padding:12px 14px;font-size:16px;resize:vertical}
+.flash{position:relative;min-height:230px;border-radius:24px;background:var(--surface);padding:24px 22px;display:flex;flex-direction:column;justify-content:center}
+.blank{display:inline-block;min-width:64px;border-bottom:2px solid var(--gold);margin:0 2px}
+.lock{position:absolute;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.dots{display:flex;gap:14px}
+.dots i{width:14px;height:14px;border-radius:7px;border:1.5px solid var(--gold);display:block}
+.dots i.on{background:var(--gold)}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.keypad button{width:72px;height:72px;border-radius:36px;background:var(--surface);font-size:28px;font-weight:300}
+.shake{animation:shake 400ms ease}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.switch{width:51px;height:31px;border-radius:16px;background:var(--surface2);position:relative;flex:none;transition:background 200ms ease}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform 260ms var(--ease)}
+.switch.on{background:var(--gold)}
+.switch.on::after{transform:translateX(20px)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:var(--bg);z-index:120}
+.empty{padding:30px 10px;text-align:center;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.cross.anim,.cross.anim path,.rise,.hero img,.shake{animation:none}.page,.sheet,.actionbar,.toast{transition:opacity 200ms ease}button:active,.tap:active{transform:none}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <main>
+    <section class="screen" id="tab-bugun" role="tabpanel" aria-label="Bugün"></section>
+    <section class="screen" id="tab-oku" role="tabpanel" aria-label="Oku" hidden></section>
+    <section class="screen" id="tab-kesfet" role="tabpanel" aria-label="Keşfet" hidden></section>
+    <section class="screen" id="tab-oyna" role="tabpanel" aria-label="Oyna" hidden></section>
+  </main>
+  <div class="actionbar" id="actions" role="toolbar" aria-label="Ayet işlemleri"></div>
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sekmeler"></nav>
+  <div class="layer" id="layer"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loading" id="loading"><svg role="img" aria-label="Haç" width="40" height="60" viewBox="0 0 24 36" style="filter:drop-shadow(0 0 10px rgba(240,190,80,.8))"><path d="M12 1v34" stroke="#D4A63F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M4 11h16" stroke="#D4A63F" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span class="small">Söz yükleniyor</span></div>
+</div>
+<script>
+{
+/* ---------- bridge to the iOS shell (active only inside the App Store app) ---------- */
+const NATIVE = !!window.ReactNativeWebView;
+const NAT = { seq: 0, cb: {}, products: null, productsError: null, supporter: null, cfg: window.__SOZ_NATIVE || {} };
+function natSend(msg) { try { window.ReactNativeWebView.postMessage(JSON.stringify(msg)); } catch (e) { } }
+function natCall(t, data = {}, timeout = 180000) {
+  return new Promise(res => { const id = ++NAT.seq; NAT.cb[id] = res; natSend({ ...data, t, id }); setTimeout(() => { if (NAT.cb[id]) { delete NAT.cb[id]; res({ error: 'timeout' }); } }, timeout); });
+}
+window.sozNative = {
+  onMessage(m) {
+    if (m && m.id && NAT.cb[m.id]) { const f = NAT.cb[m.id]; delete NAT.cb[m.id]; f(m); return; }
+    if (!m) return;
+    if (m.t === 'products') { NAT.products = m.list || null; NAT.productsError = m.error || null; const p = $('#support-page'); if (p && p.redraw) p.redraw(); }
+    if (m.t === 'supporter') { const was = NAT.supporter && NAT.supporter.active; NAT.supporter = m; if (m.active && !was && S.onboarded) { S.badges.destekci = S.badges.destekci || dayKey(); save(); } const p = $('#support-page'); if (p && p.redraw) p.redraw(); }
+  }
+};
+function haptic(kind = 'light') { if (NATIVE) natSend({ t: 'haptic', kind }); }
+function openURL(url) { if (NATIVE) natSend({ t: 'open', url }); else { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click(); } }
+async function blobToB64(blob) { const b = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); }
+function loadJSON(url) {
+  return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('GET', url); x.onload = () => { try { res(JSON.parse(x.responseText)); } catch (e) { rej(e); } }; x.onerror = rej; x.send();
+  }));
+}
+
+/* ---------- home-screen web app: save files through the iOS share sheet ---------- */
+function initWebShare() {
+  if (!navigator.canShare) return;
+  CAP.downloads = { save: async ({ filename, data }) => {
+    const type = /\.pdf$/i.test(filename) ? 'application/pdf' : 'image/jpeg';
+    const file = new File([data], filename, { type });
+    if (!navigator.canShare({ files: [file] })) throw { code: 'unsupported' };
+    openSheet(`<div style="text-align:center;padding:6px 0 4px"><p class="prose" style="margin:0 0 6px">${esc(filename)} hazır.</p><p class="small" style="margin:0 0 16px">Açılan menüden ${type === 'application/pdf' ? '"Dosyalar\'a Kaydet"' : '"Görüntüyü Kaydet"'} ya da paylaşmak istediğin yeri seç.</p><button class="pill block" id="ws-go">Kaydet ya da paylaş</button></div>`, sh => {
+      $('#ws-go', sh).onclick = async () => { try { await navigator.share({ files: [file] }); closeSheet(); toast('Hazır'); } catch (e) { if (!e || e.name !== 'AbortError') toast('Paylaşım açılamadı'); } };
+    });
+    return { status: 'sheet' };
+  } };
+}
+
+/* ---------- support subscription ---------- */
+const SUPPORT_FALLBACK = [{ id: 'soz_destek_50', title: 'Destekçi', price: '49,99 ₺', period: 'aylık' }, { id: 'soz_destek_100', title: 'Cömert destekçi', price: '99,99 ₺', period: 'aylık' }];
+function openSupport() {
+  let busy = false, msg = '';
+  const plans = () => (NAT.products && NAT.products.length ? NAT.products : SUPPORT_FALLBACK);
+  const body = () => {
+    const sup = NAT.supporter && NAT.supporter.active;
+    return `<img class="pic" src="${IMG('bg-isik')}" alt="" style="height:220px;object-position:50% 30%">
+    <div style="padding:18px 20px 0">
+      <h1 class="serif" style="font:500 32px/37px var(--serif);margin:0 0 8px">Söz'ü destekle</h1>
+      <p class="prose" style="margin:0 0 14px">Söz herkes için ücretsiz ve reklamsız kalacak. Kutsal Kitap, derin çalışma, oyunlar ve PDF günlük hiçbir zaman ücretli olmayacak. Aylık desteğin, uygulamanın geliştirilmesini ve yeni içeriklerin hazırlanmasını mümkün kılar.</p>
+      ${sup ? `<div style="padding:18px;border-radius:20px;background:var(--goldsoft);margin-bottom:14px;display:flex;gap:14px;align-items:center">${crossSVG(false, 24, 36, 2.6).replace('class="cross"', 'style="position:static;margin:0" class="x"')}<span><b style="font-size:17px">Teşekkür ederiz!</b><br><span class="small">Destekçisin. Profilinde altın destekçi rozeti görünüyor.</span></span></div>
+        <button class="pill ghost block" id="sp-manage">Aboneliği yönet</button>`
+      : `${!NATIVE ? `<p class="small" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--surface)">Destek aboneliği, App Store'daki Söz uygulamasında kullanılabilir.</p>` : ''}
+        ${plans().map((p, i) => `<button class="tap" data-plan-buy="${i}" ${!NATIVE || busy ? 'disabled' : ''} style="width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--surface);margin-bottom:10px;text-align:left;${i === 0 ? 'box-shadow:inset 0 0 0 2px var(--gold)' : ''};opacity:${!NATIVE ? .6 : 1}">
+          <span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">${esc(p.title)}</b><span class="small">${esc(p.period || 'aylık')} otomatik yenilenen destek</span></span>
+          <span style="font-size:18px;font-weight:700;color:var(--goldtext)">${esc(p.price)}</span></button>`).join('')}
+        ${NAT.productsError && NATIVE ? `<p class="small" style="color:var(--danger)">Abonelikler şu an yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>` : ''}
+        <p class="small" style="margin:6px 0 0;line-height:1.5">Destekçilerin profilinde küçük bir altın destekçi rozeti görünür. Bunun dışında uygulama herkes için tamamen aynıdır; destek olmak tamamen isteğe bağlıdır.</p>`}
+      ${msg ? `<p class="small" style="margin:10px 0 0;font-weight:600">${esc(msg)}</p>` : ''}
+      <p class="small" style="margin:16px 0 0;line-height:1.55">Ödeme, satın alma onayıyla Apple Kimliği hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir ve yenileme ücreti dönem bitmeden önceki 24 saat içinde tahsil edilir. Aboneliğini Ayarlar'da Apple Kimliği altındaki Abonelikler bölümünden yönetebilir ve iptal edebilirsin.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">
+        <button class="small gold tap" id="sp-restore" style="font-weight:600;min-height:44px">Satın alımları geri yükle</button>
+        <button class="small gold tap" data-url="${esc(NAT.cfg.privacyUrl || '')}" style="font-weight:600;min-height:44px">Gizlilik politikası</button>
+        <button class="small gold tap" data-url="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" style="font-weight:600;min-height:44px">Kullanım koşulları (EULA)</button>
+      </div></div>`;
+  };
+  const pg = pushPage('Destek ol', body(), bind); pg.id = 'support-page';
+  pg.redraw = () => pg.refresh(body());
+  if (NATIVE) natSend({ t: 'products?' });
+  function bind(p) {
+    $$('[data-plan-buy]', p).forEach(b => b.onclick = async () => {
+      if (busy) return; const plan = plans()[+b.dataset.planBuy]; if (!NAT.products) { msg = 'Fiyatlar henüz yüklenmedi, biraz sonra tekrar dene.'; p.refresh(body()); return; }
+      busy = true; msg = 'Apple ödeme ekranı açılıyor…'; p.refresh(body());
+      const r = await natCall('buy', { pkg: plan.id }); busy = false;
+      if (r.ok) { haptic('success'); msg = ''; NAT.supporter = { active: true }; S.badges.destekci = S.badges.destekci || dayKey(); save(); toast('Desteğin için teşekkürler!'); }
+      else msg = r.cancelled ? '' : 'Satın alma tamamlanamadı. Tekrar deneyebilirsin.';
+      p.refresh(body());
+    });
+    const rs = $('#sp-restore', p); if (rs) rs.onclick = async () => { if (!NATIVE) return; msg = 'Kontrol ediliyor…'; p.refresh(body()); const r = await natCall('restore'); msg = r.active ? 'Desteğin geri yüklendi. Teşekkürler!' : 'Bu Apple Kimliği ile etkin bir destek bulunamadı.'; if (r.active) NAT.supporter = { active: true }; p.refresh(body()); };
+    const mg = $('#sp-manage', p); if (mg) mg.onclick = () => natSend({ t: 'manage' });
+    $$('[data-url]', p).forEach(b => b.onclick = () => b.dataset.url && openURL(b.dataset.url));
+  }
+}
+
+/* ---------- daily reminder (local notifications) ---------- */
+async function scheduleReminders(ask) {
+  const R = S.reminder; if (!NATIVE || !R) return {};
+  const items = []; const L = DB.content.daily;
+  for (let i = 0; i < 30; i++) { const k = addDays(dayKey(), i); const di = dayIndex() + i; const v = L[((di % L.length) + L.length) % L.length]; items.push({ date: k, title: R.hide ? 'Söz' : v.name, body: R.hide ? 'Bugünün sözü hazır.' : plain(v.text).replace(/\s*\n\s*/g, ' ') }); }
+  return natCall('notify', { on: R.on, ask: !!ask, hour: R.hour, minute: R.minute, items });
+}
+function openReminders() {
+  const R = S.reminder || (S.reminder = { on: false, hour: 8, minute: 0, hide: false });
+  const times = [[7, 0], [8, 0], [12, 30], [19, 0], [21, 0], [22, 30]];
+  const body = (status = '') => `<div style="padding:16px 20px 0"><p class="prose" style="margin:0 0 12px;color:var(--ink2)">Her gün seçtiğin saatte günün ayetiyle küçük bir hatırlatma gelir.</p>
+    <button class="row tap" id="rm-on"><span class="grow"><span style="font-weight:600">Günlük hatırlatma</span><span class="small">${R.on ? `Açık, her gün ${pad2(R.hour)}:${pad2(R.minute)}` : 'Kapalı'}</span></span><span class="switch ${R.on ? 'on' : ''}"></span></button>
+    <div class="small" style="margin:14px 0 8px">Saat</div><div class="chips">${times.map(([h, m]) => `<button class="chip ${R.hour === h && R.minute === m ? 'on' : ''}" data-h="${h}" data-m="${m}">${pad2(h)}:${pad2(m)}</button>`).join('')}</div>
+    <button class="row tap" id="rm-hide" style="margin-top:10px"><span class="grow"><span style="font-weight:600">Ayeti bildirimde gösterme</span><span class="small">Kilit ekranında yalnızca "Bugünün sözü hazır" yazar</span></span><span class="switch ${R.hide ? 'on' : ''}"></span></button>
+    ${status ? `<p class="small" style="margin:12px 0 0;font-weight:600">${esc(status)}</p>` : ''}</div>`;
+  const apply = async p => {
+    if (!NATIVE) { p.refresh(body('Hatırlatmalar App Store uygulamasında çalışır.')); return; }
+    const r = await scheduleReminders(true);
+    if (r.error === 'denied') { R.on = false; save(); p.refresh(body('Bildirim izni verilmedi. Ayarlar > Söz > Bildirimler bölümünden açabilirsin.')); return; }
+    save(); p.refresh(body(R.on ? 'Hatırlatma kuruldu.' : 'Hatırlatma kapatıldı.'));
+  };
+  pushPage('Günlük hatırlatma', body(), function bind(p) {
+    $('#rm-on', p).onclick = () => { R.on = !R.on; apply(p); };
+    $('#rm-hide', p).onclick = () => { R.hide = !R.hide; if (R.on) apply(p); else { save(); p.refresh(body()); } };
+    $$('[data-h]', p).forEach(b => b.onclick = () => { R.hour = +b.dataset.h; R.minute = +b.dataset.m; if (R.on) apply(p); else { save(); p.refresh(body()); } });
+  });
+}
+
+/* ---------- core: helpers, data, state, navigation ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); const t = new Date(y, m - 1, d + n); return dayKey(t); };
+const dayIndex = () => { const n = new Date(); return Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(2026, 0, 1)) / 864e5); };
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const WD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const WD3 = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+const lower = s => s.toLocaleLowerCase('tr');
+const plain = s => s.replace(/[‹›]/g, '');
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const seeded = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const shuffle = (a, rnd = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const ICON = {
+  chev: '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>',
+  back: '<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>',
+  tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  save: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  saved: '<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  flame: '<svg width="15" height="15" viewBox="0 0 24 24" fill="var(--gold)" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  stop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  headphones: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
+  plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+};
+const tabIcons = {
+  bugun: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  oku: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+  kesfet: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  oyna: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+};
+const crossSVG = (anim = true, w = 28, h = 42, sw = 2.6) => `<svg class="cross${anim && !reduced() ? ' anim' : ''}" role="img" aria-label="Haç" width="${w}" height="${h}" viewBox="0 0 24 36"><path d="M12 1v34" stroke="#D4A63F" stroke-width="${sw}" stroke-linecap="round" fill="none"/><path d="M4 11h16" stroke="#D4A63F" stroke-width="${sw}" stroke-linecap="round" fill="none"/></svg>`;
+const IMG = n => `img/${n}.jpg`;
+
+/* ---------- Bible data ---------- */
+const DB = { bible: null, books: [], byId: {}, notes: null, content: null };
+function chapterVerses(bid, c) {
+  // returns [{n:'17-18', lo, hi, t}] skipping nothing
+  const ch = DB.byId[bid].c[c - 1]; let cur = 1; const out = [];
+  for (const x of ch) {
+    let lo, hi, t, label;
+    if (Array.isArray(x)) { label = x[0]; const p = label.split('-'); lo = +p[0]; hi = +(p[1] || p[0]); t = x[1]; }
+    else { lo = hi = cur; label = String(cur); t = x; }
+    out.push({ n: label, lo, hi, t }); cur = hi + 1;
+  }
+  return out;
+}
+function verseText(bid, c, v) { const vs = chapterVerses(bid, c); const x = vs.find(o => o.lo <= v && v <= o.hi); return x ? x.t : ''; }
+function parseRef(ref) { const m = ref.match(/^(\w+) (\d+)(?::(\d+)(?:-(\d+))?)?$/); return m ? { b: m[1], c: +m[2], v1: m[3] ? +m[3] : null, v2: m[4] ? +m[4] : (m[3] ? +m[3] : null) } : null; }
+function refText(ref) { const r = parseRef(ref); if (!r.v1) return ''; const seen = new Set(); const out = []; for (let v = r.v1; v <= r.v2; v++) { const t = verseText(r.b, r.c, v); if (t && !seen.has(t)) { seen.add(t); out.push(t); } } return plain(out.join(' ')); }
+function bookName(bid) { return DB.byId[bid]?.n || bid; }
+function refName(ref) { const r = parseRef(ref); return `${bookName(r.b)} ${r.c}` + (r.v1 ? `:${r.v1}${r.v2 !== r.v1 ? '-' + r.v2 : ''}` : ''); }
+const vkey = (b, c, v) => `${b}.${c}.${v}`;
+
+/* ---------- state ---------- */
+const DEFAULT = () => ({ v: 1, updated: 0, onboarded: false, level: 'yeni', days: {}, hl: {}, notes: {}, saved: [], mem: {}, prayers: [], xp: 0, correct: 0, read: {}, plans: {}, prefs: { theme: 'auto', size: 20, jw: true, pin: null, autolock: true }, last: { b: 'JHN', c: 1 }, quiz: {}, badges: {}, groups: [], who: { best: 0 }, guides: {}, reminder: null });
+let S = DEFAULT();
+const LS = 'soz.state.v1';
+function loadLocal() {
+  try { const t = localStorage.getItem(LS); if (t) S = Object.assign(DEFAULT(), JSON.parse(t)); } catch (e) { }
+  try { if (window.__SOZ_STATE) { const n = JSON.parse(window.__SOZ_STATE); if ((n.updated || 0) >= (S.updated || 0)) S = Object.assign(DEFAULT(), n); } } catch (e) { }
+  S.prefs = Object.assign(DEFAULT().prefs, S.prefs || {});
+}
+let saveTimer = null, remoteBusy = false, remotePending = false;
+function save() {
+  S.updated = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { }
+  clearTimeout(saveTimer); saveTimer = setTimeout(pushRemote, NATIVE ? 400 : 1500);
+}
+const CAP = { db: null, user: null, uid: null, downloads: null, tts: null, stateDoc: null };
+async function pushRemote() {
+  if (NATIVE) { natSend({ t: 'state', json: JSON.stringify(S) }); return; }
+  if (!CAP.stateDoc) return;
+  if (remoteBusy) { remotePending = true; return; }
+  remoteBusy = true;
+  try { await CAP.stateDoc.set({ json: JSON.stringify(S), updated: S.updated }); } catch (e) { }
+  remoteBusy = false;
+  if (remotePending) { remotePending = false; pushRemote(); }
+}
+async function initCaps() {
+  if (NATIVE) { CAP.downloads = { save: async ({ filename, data }) => { const b64 = await blobToB64(data instanceof Blob ? data : new Blob([data])); const r = await natCall('file', { name: filename, b64 }); if (r.error) throw { code: r.error }; return { status: 'saved' }; } }; natSend({ t: 'ready' }); if (S.reminder && S.reminder.on) scheduleReminders(false); return; }
+  const use = window.claude && window.claude.use;
+  if (!use) { initWebShare(); return; }
+  try {
+    const [db, user, dl] = await Promise.all([use('db'), use('user'), use('downloads')]);
+    CAP.db = db; CAP.user = user; CAP.downloads = dl;
+    use('tts').then(t => { CAP.tts = t; }).catch(() => { });
+    if (db && user) {
+      const me = await user.id(); CAP.uid = me;
+      CAP.stateDoc = db.doc(`data/users/${me}/state`);
+      const timer = new Promise(r => setTimeout(() => r(null), 10000));
+      const snap = await Promise.race([CAP.stateDoc.get().catch(() => null), timer]);
+      const data = snap && (snap.data ? snap.data() : snap);
+      if (data && data.json && (data.updated || 0) > (S.updated || 0)) {
+        try { S = Object.assign(DEFAULT(), JSON.parse(data.json)); S.prefs = Object.assign(DEFAULT().prefs, S.prefs); localStorage.setItem(LS, JSON.stringify(S)); applyTheme(); refreshAll(); } catch (e) { }
+      } else if (S.updated) pushRemote();
+    }
+  } catch (e) { }
+}
+
+/* ---------- theme ---------- */
+function isDark() {
+  if (S.prefs.theme === 'dark') return true; if (S.prefs.theme === 'light') return false;
+  const dt = document.documentElement.getAttribute('data-theme'); if (dt === 'dark') return true; if (dt === 'light') return false;
+  return matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function applyTheme() { document.body.classList.toggle('dark', isDark()); if (NATIVE) natSend({ t: 'theme', dark: isDark() }); document.documentElement.style.setProperty('--rs', S.prefs.size + 'px'); document.documentElement.style.setProperty('--jw', S.prefs.jw ? 'var(--goldtext)' : 'inherit'); }
+
+/* ---------- progress helpers ---------- */
+function today() { const k = dayKey(); if (!S.days[k]) S.days[k] = { j: {} }; return S.days[k]; }
+function markVisit() { const d = today(); if (!d.visit) { d.visit = 1; addXP(5, false); save(); } }
+function streak() { let k = dayKey(); if (!S.days[k]?.visit) k = addDays(k, -1); let n = 0; while (S.days[k]?.visit) { n++; k = addDays(k, -1); } return n; }
+function weekDays() { const n = new Date(); const dow = (n.getDay() + 6) % 7; const start = addDays(dayKey(), -dow); return [...Array(7)].map((_, i) => { const k = addDays(start, i); return { k, label: WD3[(i + 1) % 7], on: !!S.days[k]?.visit, today: k === dayKey() }; }); }
+function addXP(n, toastIt = true) { const before = level().n; S.xp += n; if (toastIt) toast(`+${n} XP`); if (level().n > before) setTimeout(() => toast(`Yeni seviye: ${level().title}`), 900); }
+const LEVELS = ['Yolcu', 'Dinleyen', 'Öğrenci', 'Kâşif', 'Bilge', 'Rehber', 'Işık taşıyan'];
+function level() { const n = Math.floor(S.xp / 150) + 1; return { n, title: LEVELS[Math.min(n - 1, LEVELS.length - 1)], into: S.xp % 150, need: 150 }; }
+function journeyDone(step) { const d = today(); if (!d.j[step]) { d.j[step] = 1; haptic('success'); addXP(10); save(); refreshTab('bugun'); checkBadges(); } }
+function checkBadges() {
+  const B = S.badges, now = dayKey(); const give = (id, cond) => { if (cond && !B[id]) { B[id] = now; const b = DB.content.badges.find(x => x.id === id); setTimeout(() => toast(`Rozet: ${b.title}`), 600); } };
+  give('ilk', true); give('seri7', streak() >= 7); give('seri30', streak() >= 30); give('kasif', Object.keys(S.read).length >= 10);
+  give('bilgin', S.correct >= 25); give('ezberci', Object.values(S.mem).filter(m => m.box >= 3).length >= 5); give('duaci', S.prayers.length >= 5);
+  give('hafta', weekDays().every(d => d.on)); save();
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('in'), 1800); }
+
+/* ---------- tabs and layers ---------- */
+let TAB = 'bugun';
+const TABS = {};
+function setTab(id) {
+  TAB = id; closeAll(); hideActions();
+  $$('.screen').forEach(s => s.hidden = s.id !== 'tab-' + id);
+  $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.tab === id); b.setAttribute('aria-selected', b.dataset.tab === id); });
+  renderTab(id, true);
+}
+function renderTab(id, anim) { const el = $('#tab-' + id); el.innerHTML = TABS[id].render(anim); TABS[id].bind && TABS[id].bind(el); if (anim) el.scrollTop = 0; }
+function refreshTab(id) { if (TAB === id && !$('#tab-' + id).hidden) { const el = $('#tab-' + id); const st = el.scrollTop; el.innerHTML = TABS[id].render(false); TABS[id].bind && TABS[id].bind(el); el.scrollTop = st; } }
+function refreshAll() { renderTab(TAB, false); }
+
+const stack = [];
+function pushPage(title, html, bind, opts = {}) {
+  const layer = $('#layer');
+  const p = document.createElement('section'); p.className = 'page'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', title);
+  p.innerHTML = `<div class="pagebar">${crossSVG(false)}<button class="back tap" data-back>${ICON.back}<span>Geri</span></button><div class="title">${esc(title)}</div><div class="act">${opts.action || ''}</div></div><div class="pbody">${html}</div>`;
+  layer.appendChild(p);
+  const prev = stack[stack.length - 1]; stack.push(p);
+  requestAnimationFrame(() => requestAnimationFrame(() => { p.classList.add('in'); if (prev && prev.classList.contains('page')) prev.classList.add('under'); }));
+  p.querySelector('[data-back]').onclick = () => popPage();
+  p.refresh = (h) => { p.querySelector('.pbody').innerHTML = h; bind && bind(p); };
+  bind && bind(p);
+  // swipe from left edge to go back
+  let sx = null, sy = 0, dx = 0;
+  p.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX < 24) { sx = t.clientX; sy = t.clientY; dx = 0; p.style.transition = 'none'; } }, { passive: true });
+  p.addEventListener('touchmove', e => { if (sx === null) return; const t = e.touches[0]; dx = Math.max(0, t.clientX - sx); if (Math.abs(t.clientY - sy) > 40 && dx < 20) { sx = null; p.style.transform = ''; p.style.transition = ''; return; } p.style.transform = `translateX(${dx}px)`; }, { passive: true });
+  p.addEventListener('touchend', () => { if (sx === null) return; p.style.transition = ''; sx = null; if (dx > 90) popPage(); else p.style.transform = ''; });
+  return p;
+}
+function popPage() {
+  const p = stack.pop(); if (!p) return;
+  if (p.classList.contains('sheetwrap')) { closeSheetEl(p); return; }
+  p.classList.remove('in'); p.style.transform = '';
+  const prev = stack[stack.length - 1]; if (prev) prev.classList.remove('under');
+  setTimeout(() => p.remove(), 400);
+  if (!stack.length) refreshTab(TAB);
+}
+function openSheet(html, bind) {
+  const layer = $('#layer');
+  const w = document.createElement('div'); w.className = 'sheetwrap'; w.style.cssText = 'position:absolute;inset:0;pointer-events:auto';
+  w.innerHTML = `<div class="scrim"></div><div class="sheet" role="dialog"><div class="grab"></div>${html}</div>`;
+  layer.appendChild(w); stack.push(w);
+  requestAnimationFrame(() => requestAnimationFrame(() => { w.querySelector('.scrim').classList.add('in'); w.querySelector('.sheet').classList.add('in'); }));
+  w.querySelector('.scrim').onclick = () => closeSheet();
+  const sh = w.querySelector('.sheet');
+  // drag to dismiss
+  let sy = null, dy = 0, t0 = 0;
+  sh.addEventListener('touchstart', e => { if (sh.scrollTop > 0) return; sy = e.touches[0].clientY; dy = 0; t0 = Date.now(); sh.style.transition = 'none'; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (sy === null) return; dy = e.touches[0].clientY - sy; if (dy < 0) dy = -Math.sqrt(-dy) * 2; sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  sh.addEventListener('touchend', () => { if (sy === null) return; sh.style.transition = ''; const v = dy / Math.max(1, Date.now() - t0); sy = null; if (dy > 120 || v > 0.6) closeSheet(); else sh.style.transform = ''; });
+  w.refresh = (h) => { sh.innerHTML = `<div class="grab"></div>${h}`; bind && bind(sh); };
+  bind && bind(sh);
+  return sh;
+}
+function closeSheetEl(w) { const sh = w.querySelector('.sheet'); sh.style.transform = ''; sh.classList.remove('in'); w.querySelector('.scrim').classList.remove('in'); setTimeout(() => w.remove(), 380); }
+function closeSheet() { const top = stack[stack.length - 1]; if (top && top.classList.contains('sheetwrap')) { stack.pop(); closeSheetEl(top); } }
+function closeAll() { while (stack.length) { const p = stack.pop(); p.remove(); } }
+function topSheet() { const t = stack[stack.length - 1]; return t && t.classList.contains('sheetwrap') ? t : null; }
+
+/* ---------- speech ---------- */
+const SPEECH = { on: false, queue: [], onVerse: null };
+function trVoice() { try { return speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); } catch (e) { return null; } }
+function canSpeak() { return NATIVE || ('speechSynthesis' in window) || !!CAP.tts; }
+async function speakList(items, onVerse, onEnd) {
+  stopSpeak(); SPEECH.on = true;
+  const useWeb = 'speechSynthesis' in window && (trVoice() || !CAP.tts);
+  for (let i = 0; i < items.length && SPEECH.on; i++) {
+    onVerse && onVerse(items[i].id);
+    try {
+      if (NATIVE) { const r = await natCall('speak', { text: items[i].text }); if (r.error) break; }
+      else if (useWeb) {
+        await new Promise((res, rej) => { const u = new SpeechSynthesisUtterance(items[i].text); u.lang = 'tr-TR'; const v = trVoice(); if (v) u.voice = v; u.rate = 0.95; u.onend = res; u.onerror = res; speechSynthesis.speak(u); });
+      } else if (CAP.tts) { await CAP.tts.speak(items[i].text, { language: 'tr' }); }
+      else break;
+    } catch (e) { break; }
+  }
+  const was = SPEECH.on; SPEECH.on = false; onVerse && onVerse(null); if (was) onEnd && onEnd();
+}
+function stopSpeak() { if (NATIVE) natSend({ t: 'speakStop' }); SPEECH.on = false; try { speechSynthesis.cancel(); } catch (e) { } try { CAP.tts && CAP.tts.stop(); } catch (e) { } }
+
+/* ---------- clipboard ---------- */
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Kopyalandı'); } catch (e) { toast('Kopyalanamadı'); } }
+
+/* ---------- onboarding ---------- */
+function showOnboarding() {
+  const o = document.createElement('div'); o.className = 'page in'; o.id = 'onb'; o.style.zIndex = 60;
+  const LV = [
+    { id: 'merak', t: 'Merak ediyorum', d: 'Hiç okumadım, en baştan başlamak istiyorum', i: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
+    { id: 'yeni', t: 'Yeni başladım', d: 'Adım adım yol gösterilmesini istiyorum', i: 'M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z' },
+    { id: 'derin', t: 'Uzun zamandır okuyorum', d: 'Derinleşmek ve ezberlemek istiyorum', i: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z' },
+  ];
+  let pick = 'yeni';
+  const draw = () => {
+    o.innerHTML = `<div class="hero" style="height:380px"><img src="${IMG('hero-isik')}" alt=""></div>
+    <div style="position:relative;padding:calc(84px + var(--safet)) 28px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+      ${crossSVG(true, 48, 72, 2).replace('class="cross', 'style="position:static;margin:0" class="cross')}
+      <p class="rise serif" style="margin:22px 0 0;font-size:21px;line-height:28px;animation-delay:700ms">${esc(refText('JHN 1:1'))}</p>
+      <span class="rise gold" style="margin-top:6px;font-size:13px;font-weight:600;animation-delay:800ms">Yuhanna 1:1</span>
+      <h1 class="rise serif" style="margin:26px 0 0;font-size:30px;line-height:36px;font-weight:500;animation-delay:950ms">Kutsal Kitap'la ne kadar tanışıksın?</h1>
+    </div>
+    <div class="rise" role="radiogroup" aria-label="Deneyim" style="position:relative;margin:20px 16px 0;display:flex;flex-direction:column;gap:10px;animation-delay:1100ms">
+      ${LV.map(l => `<button role="radio" aria-checked="${pick === l.id}" data-l="${l.id}" style="display:flex;align-items:center;gap:12px;padding:16px 14px;border-radius:18px;text-align:left;background:var(--surface);box-shadow:inset 0 0 0 2px ${pick === l.id ? 'var(--gold)' : 'transparent'};transition:box-shadow 200ms ease">
+        <span style="width:40px;height:40px;border-radius:20px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--goldtext)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${l.i}"/></svg></span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:16px;font-weight:600">${l.t}</span><span class="small">${l.d}</span></span>
+        <span style="width:22px;height:22px;border-radius:11px;flex:none;box-sizing:border-box;${pick === l.id ? 'border:7px solid var(--gold);background:#fff' : 'border:1.5px solid var(--line)'}"></span></button>`).join('')}
+    </div>
+    <div style="position:relative;padding:30px 16px calc(30px + var(--safeb));display:flex;flex-direction:column;gap:12px;align-items:center">
+      <button class="pill block" id="onb-go">Başla</button>
+    </div>`;
+    $$('[data-l]', o).forEach(b => b.onclick = () => { pick = b.dataset.l; const st = o.scrollTop; draw(); $$('.rise,.cross', o).forEach(e => { e.style.animation = 'none'; e.classList.remove('anim'); }); o.scrollTop = st; });
+    $('#onb-go', o).onclick = () => {
+      S.level = pick; S.onboarded = true; markVisit(); checkBadges(); save();
+      o.style.transition = 'opacity 400ms ease'; o.style.opacity = 0; setTimeout(() => o.remove(), 420); setTab('bugun');
+      if (pick === 'merak') setTimeout(() => toast('Keşfet sekmesinde "Merak edenler için" bölümü seni bekliyor'), 1200);
+    };
+  };
+  draw(); $('#app').appendChild(o);
+}
+
+/* ---------- today ---------- */
+function dailyVerse() { const L = DB.content.daily; return L[((dayIndex() % L.length) + L.length) % L.length]; }
+function eveningVerse() { const L = DB.content.evening; return L[((dayIndex() % L.length) + L.length) % L.length]; }
+const isEvening = () => { const h = new Date().getHours(); return h >= 19 || h < 4; };
+function currentPlan() {
+  const id = Object.keys(S.plans).find(k => !S.plans[k].finished) || null; if (!id) return null;
+  const p = DB.content.plans.find(x => x.id === id); const st = S.plans[id]; const next = p.days.findIndex((_, i) => !st.done.includes(i));
+  return { p, st, next };
+}
+TABS.bugun = {
+  render(anim) {
+    const d = new Date(); const dv = dailyVerse(); const j = today().j; const plan = currentPlan(); const night = isEvening();
+    const steps = [
+      { id: 'verse', t: 'Ayeti oku', s: dv.name, a: 'verse' },
+      { id: 'thought', t: 'Düşünceyi oku', s: 'Kısa bir düşünce', a: 'thought', m: '2 dk' },
+      { id: 'quiz', t: 'Günün sorusu', s: '5 kısa soru', a: 'quiz', m: '2 dk' },
+      { id: 'prayer', t: 'Kısa bir dua', s: 'Dua defterine yaz', a: 'prayer', m: '1 dk' },
+    ];
+    const doneN = steps.filter(s => j[s.id]).length; const nextIdx = steps.findIndex(s => !j[s.id]);
+    const r = anim ? 'rise' : '';
+    return `<div class="hero"><img src="${IMG('hero-isik')}" alt=""></div>
+    ${crossSVG(anim)}
+    <header class="hdr">
+      <div><div class="sub" style="font-weight:500">${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}</div><h1 class="big">${night ? 'Bu akşam' : 'Bugün'}</h1></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <span class="streak">${ICON.flame}${streak()} gün</span>
+        <button class="icon-btn" id="profile-btn" aria-label="Profil ve ayarlar">${ICON.user}</button>
+      </div>
+    </header>
+    <section class="card ${r}" style="position:relative;margin:12px 16px 0;padding:20px 20px 14px;animation-delay:400ms">
+      <div class="small gold" style="font-weight:600">Günün ayeti</div>
+      <p class="serif" style="margin:6px 0 0;font-size:26px;line-height:33px;white-space:pre-line">${esc(dv.text)}</p>
+      <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <button class="gold tap" id="dv-open" style="font-size:15px;font-weight:600;min-height:44px">${esc(dv.name)}</button>
+        <span style="display:flex;gap:6px">
+          ${canSpeak() ? `<button class="icon-btn" id="dv-listen" aria-label="Dinle">${ICON.headphones}</button>` : ''}
+          <button class="icon-btn" id="dv-save" aria-label="Kaydet">${S.saved.includes(dv.ref) ? ICON.saved : ICON.save}</button>
+          <button class="icon-btn" id="dv-share" aria-label="Görsel olarak paylaş">${ICON.share}</button>
+        </span>
+      </div>
+    </section>
+    ${night ? `<section class="${r}" style="margin:12px 16px 0;padding:16px 18px;border-radius:20px;border:.5px solid var(--line);animation-delay:500ms">
+      <div class="small gold" style="font-weight:600">Uyumadan önce</div>
+      <p class="serif" style="margin:4px 0 2px;font-size:19px;line-height:26px;white-space:pre-line">${esc(eveningVerse().text)}</p><div class="small">${esc(eveningVerse().name)}</div></section>` : ''}
+    <div class="${r}" style="margin:20px 20px 0;animation-delay:550ms">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec">Bugünün yolculuğu</h2><span class="small">4 adımın ${doneN}'${['ı','i','si','ü','ü'][doneN]}</span></div>
+      <div style="margin-top:4px">${steps.map((s, i) => `<button class="row tap" data-step="${s.a}">
+        <span class="check ${j[s.id] ? 'done' : (i === nextIdx ? 'next' : '')}">${j[s.id] ? ICON.tick : ''}</span>
+        <span class="grow"><span style="font-size:16px;${j[s.id] ? 'color:var(--ink3);text-decoration:line-through' : (i === nextIdx ? 'font-weight:600' : '')}">${s.t}</span><span class="small">${esc(s.s)}</span></span>
+        ${s.m && !j[s.id] ? `<span class="small">${s.m}</span>` : ''}</button>`).join('')}</div>
+      ${doneN === 4 ? `<p class="small gold" style="margin:8px 0 0;font-weight:600">Bugünün yolculuğunu tamamladın. Yarın görüşmek üzere!</p>` : ''}
+    </div>
+    ${S.level === 'derin' ? wordOfDayCard(r) : ''}
+    <div class="${r}" style="margin:22px 20px 0;animation-delay:650ms">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><h2 class="sec">Bu hafta</h2><span class="small">7 günün ${weekDays().filter(x => x.on).length}'i</span></div>
+      <div class="week">${weekDays().map(w => `<span class="${w.today ? 'today' : ''}"><i class="${w.on ? 'on' : ''}"></i>${w.label}</span>`).join('')}</div>
+    </div>
+    <div class="${r}" style="margin:24px 20px 0;animation-delay:700ms">
+      <h2 class="sec" style="margin-bottom:10px">Bugün nasılsın?</h2>
+      <div class="chips">${Object.keys(DB.content.moods).map(m => `<button class="chip tap" data-mood="${m}">${m}</button>`).join('')}</div>
+    </div>
+    ${S.level !== 'derin' ? wordOfDayCard(r) : ''}
+    <div class="${r}" style="margin:24px 16px 0;animation-delay:750ms">
+      ${plan ? `<button class="banner tap" id="plan-cont"><img src="${IMG(plan.p.img)}" alt=""><span class="t"><span class="small gold" style="font-weight:600">Okuma planın, ${plan.next + 1}. gün</span><span class="h">${esc(plan.p.title)}</span><span class="progress" style="margin-top:6px"><i style="width:${Math.round(plan.st.done.length / plan.p.days.length * 100)}%"></i></span></span></button>`
+        : `<button class="banner tap" id="plan-pick"><img src="${IMG('s7-ogretis')}" alt=""><span class="t"><span class="h">Bir okuma planı seç</span><span class="small">Her gün bir bölüm, adım adım</span></span></button>`}
+    </div>`;
+  },
+  bind(el) {
+    const dv = dailyVerse();
+    $('#profile-btn', el).onclick = openProfile;
+    $('#dv-open', el).onclick = () => { journeyDone('verse'); openThought(dv); };
+    $('#dv-save', el).onclick = () => { toggleSaved(dv.ref); refreshTab('bugun'); };
+    $('#dv-share', el).onclick = () => { journeyDone('verse'); openShareImage(dv.ref, dv.text, dv.name); };
+    const l = $('#dv-listen', el); if (l) l.onclick = () => { journeyDone('verse'); speakList([{ id: 'dv', text: dv.text.replace(/\n/g, ' ') + '. ' + dv.name }], null, null); toast('Okunuyor'); };
+    $$('[data-step]', el).forEach(b => b.onclick = () => {
+      const a = b.dataset.step;
+      if (a === 'verse') { journeyDone('verse'); openThought(dv); }
+      if (a === 'thought') openThought(dv);
+      if (a === 'quiz') { setTab('oyna'); setTimeout(startDailyQuiz, 60); }
+      if (a === 'prayer') openPrayers(true);
+    });
+    $$('[data-mood]', el).forEach(b => b.onclick = () => openMood(b.dataset.mood));
+    const pc = $('#plan-cont', el); if (pc) pc.onclick = () => openPlan(currentPlan().p.id);
+    const pp = $('#plan-pick', el); if (pp) pp.onclick = openPlans;
+    const wd = $('#wod', el); if (wd) wd.onclick = () => { const w = dailyWord(); openSheet(wordCard(w, true), sh => $$('[data-goto]', sh).forEach(x => x.onclick = () => { const rr = parseRef(x.dataset.goto); closeSheet(); openReader(rr.b, rr.c, rr.v1); })); };
+  }
+};
+function toggleSaved(ref) { const i = S.saved.indexOf(ref); if (i >= 0) { S.saved.splice(i, 1); toast('Kaydedilenlerden çıkarıldı'); } else { S.saved.unshift(ref); toast('Kaydedildi'); } save(); }
+function openThought(dv) {
+  const r = parseRef(dv.ref);
+  openSheet(`<div class="small gold" style="font-weight:600">${esc(dv.name)}</div>
+    <p class="serif" style="font-size:24px;line-height:31px;margin:8px 0 14px;white-space:pre-line">${esc(dv.text)}</p>
+    <p class="prose" style="margin:0 0 18px;font-style:italic;color:var(--ink2)">${esc(dv.thought)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pill" id="th-done">Okudum</button><button class="pill ghost" id="th-read">Bölümün tamamını oku</button></div>`, sh => {
+    $('#th-done', sh).onclick = () => { journeyDone('verse'); journeyDone('thought'); closeSheet(); };
+    $('#th-read', sh).onclick = () => { journeyDone('thought'); closeSheet(); openReader(r.b, r.c, r.v1); };
+  });
+}
+function openMood(m) {
+  const L = DB.content.moods[m];
+  openSheet(`<h2 class="sec" style="margin-bottom:4px">${esc(m)} hissediyorsan</h2><p class="small" style="margin:0 0 10px">Bu ayetler sana eşlik etsin.</p>
+    ${L.map((v, i) => `<div style="padding:14px 0;border-top:.5px solid var(--line)"><p class="serif" style="margin:0 0 6px;font-size:20px;line-height:28px;white-space:pre-line">${esc(v.text)}</p>
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="small gold" style="font-weight:600">${esc(v.name)}</span>
+    <span style="display:flex;gap:6px"><button class="icon-btn" data-ms="${i}" aria-label="Kaydet" style="background:var(--surface)">${S.saved.includes(v.ref) ? ICON.saved : ICON.save}</button><button class="icon-btn" data-mi="${i}" aria-label="Görsel olarak paylaş" style="background:var(--surface)">${ICON.share}</button></span></div></div>`).join('')}`, sh => {
+    $$('[data-ms]', sh).forEach(b => b.onclick = () => { toggleSaved(L[b.dataset.ms].ref); b.innerHTML = S.saved.includes(L[b.dataset.ms].ref) ? ICON.saved : ICON.save; });
+    $$('[data-mi]', sh).forEach(b => b.onclick = () => { const v = L[b.dataset.mi]; closeSheet(); openShareImage(v.ref, v.text, v.name); });
+  });
+}
+
+function wordOfDayCard(r) {
+  if (!STUDY.words.length) return '';
+  const w = dailyWord();
+  return `<button class="card tap ${r}" id="wod" style="display:flex;align-items:center;gap:16px;margin:22px 16px 0;width:calc(100% - 32px);padding:16px 18px;text-align:left;animation-delay:600ms">
+    <span class="serif" style="font-size:34px;line-height:40px;color:var(--goldtext);min-width:70px;text-align:center" dir="auto">${esc(w.orig)}</span>
+    <span style="flex:1;display:flex;flex-direction:column"><span class="small gold" style="font-weight:600">Bugünün kelimesi, ${esc(w.lang)}</span><span style="font-size:17px;font-weight:600">${esc(w.tr)} <span class="small" style="font-weight:400">(${esc(w.tl)})</span></span><span class="small">${esc(w.mean)}</span></span>${ICON.chev}</button>`;
+}
+
+/* ---------- reader (Oku tab) ---------- */
+let SEL = null; // {b,c,v}
+let speakingId = null;
+function openReader(b, c, v) {
+  S.last = { b, c }; save(); SEL = null;
+  if (TAB !== 'oku') setTab('oku'); else { closeAll(); renderTab('oku', false); }
+  const scroll = () => { const t = v && $(`#tab-oku [data-v="${v}"]`); const sc = $('#tab-oku'); if (t) { sc.scrollTop = t.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 190; t.classList.add('speak'); setTimeout(() => t.classList.remove('speak'), 1800); } else sc.scrollTop = 0; };
+  requestAnimationFrame(scroll);
+}
+async function ensureNotes() { if (DB.notes) return; try { DB.notes = await loadJSON('notes.json'); } catch (e) { DB.notes = {}; } }
+TABS.oku = {
+  render(anim) {
+    const { b, c } = S.last; const bk = DB.byId[b]; const vs = chapterVerses(b, c); const head = bk.h[String(c)];
+    const readK = `${b}.${c}`; const done = !!S.read[readK];
+    const html = vs.map((x, i) => {
+      if (!x.t) return '';
+      const k = vkey(b, c, x.lo); const hl = S.hl[k]; const hasNote = !!S.notes[k]; const fn = DB.notes && DB.notes[k];
+      const t = esc(x.t).replace(/‹/g, '<span class="jw">').replace(/›/g, '</span>');
+      const balanced = (t.match(/<span class="jw">/g) || []).length > (t.match(/<\/span>/g) || []).length ? t + '</span>' : t;
+      const st = STUDY.notes[`${b} ${c}:${x.lo}`];
+      return `<span class="v${hl ? ' hl-' + hl : ''}${speakingId === x.lo ? ' speak' : ''}${st ? ' has-study' : ''}" data-v="${x.lo}" role="button" tabindex="0"><sup>${x.n}</sup>${balanced}${hasNote ? '<i class="note-dot" aria-label="Not var"></i>' : ''}${fn ? `<button class="fn" data-fn="${x.lo}" aria-label="Dipnot">*</button>` : ''}</span> `;
+    }).join('');
+    return `<div style="position:sticky;top:0;z-index:6;padding:calc(92px + var(--safet)) 8px 6px;margin-top:0;display:flex;align-items:center;background:linear-gradient(var(--bg) 78%,transparent)">${crossSVG(anim)}
+      <button class="icon-btn" id="rd-search" aria-label="Ara" style="background:transparent">${ICON.search}</button>
+      <button id="rd-pick" class="tap" style="flex:1;display:flex;flex-direction:column;align-items:center;min-height:44px"><span style="font-size:16px;font-weight:600">${esc(bk.n)} ${c} ▾</span><span style="font-size:12px;color:var(--ink3)">Yorumsuz Türkçe Çeviri</span></button>
+      ${canSpeak() ? `<button class="icon-btn" id="rd-listen" aria-label="${SPEECH.on ? 'Durdur' : 'Bölümü dinle'}" style="background:transparent">${SPEECH.on ? ICON.stop : ICON.headphones}</button>` : ''}
+      <button class="icon-btn serif" id="rd-aa" aria-label="Yazı ayarları" style="background:transparent;font-size:21px">Aa</button>
+    </div>
+    <article class="reader${['PSA', 'PRO', 'JOB', 'SNG', 'LAM', 'ECC'].includes(b) ? ' poem' : ''}">
+      <div class="chnum">${c}</div>${head ? `<div class="head">${esc(head)}</div>` : `<div style="height:14px"></div>`}
+      <div class="text">${html}</div>
+    </article>
+    <div style="padding:26px 20px 0"><button class="pill block ${done ? 'ghost' : ''}" id="rd-done">${done ? 'Bu bölümü okudun ✓' : 'Bölümü bitirdim'}</button></div>
+    <div class="navrow"><button class="pill ghost" id="rd-prev" ${prevCh(b, c) ? '' : 'disabled style="opacity:.4"'}>‹ Önceki</button><button class="pill ghost" id="rd-next" ${nextCh(b, c) ? '' : 'disabled style="opacity:.4"'}>Sonraki ›</button></div>
+    <p class="small" style="text-align:center;padding:22px 30px 0;line-height:1.5">Yorumsuz Türkçe Çeviri (YTC) © 2023-2025 İsmail Serinken ve eBible.org. CC BY-ND 4.0 lisansıyla, metin değiştirilmeden kullanılmıştır.</p>`;
+  },
+  bind(el) {
+    const { b, c } = S.last;
+    if (!DB.notes) ensureNotes().then(() => refreshTab('oku'));
+    $('#rd-pick', el).onclick = openBookPicker;
+    $('#rd-search', el).onclick = openSearch;
+    $('#rd-aa', el).onclick = openTextSettings;
+    const ls = $('#rd-listen', el); if (ls) ls.onclick = () => {
+      if (SPEECH.on) { stopSpeak(); speakingId = null; refreshTab('oku'); return; }
+      const items = chapterVerses(b, c).filter(x => x.t).map(x => ({ id: x.lo, text: plain(x.t).replace(/\n/g, ' ') }));
+      items.unshift({ id: null, text: `${bookName(b)}, ${c}. bölüm.` });
+      speakList(items, id => { speakingId = id; $$('#tab-oku .v.speak').forEach(e => e.classList.remove('speak')); const e = id && $(`#tab-oku [data-v="${id}"]`); if (e) { e.classList.add('speak'); const sc = $('#tab-oku'); const r = e.getBoundingClientRect(); if (r.top < 150 || r.bottom > innerHeight - 120) sc.scrollBy({ top: r.top - 200, behavior: reduced() ? 'auto' : 'smooth' }); } },
+        () => { speakingId = null; refreshTab('oku'); });
+      refreshTab('oku');
+    };
+    $$('.v', el).forEach(v => v.onclick = e => { if (e.target.closest('.fn')) return; selectVerse(+v.dataset.v); });
+    $$('.fn', el).forEach(f => f.onclick = e => { e.stopPropagation(); const k = vkey(b, c, f.dataset.fn); openSheet(`<div class="small gold" style="font-weight:600">Dipnot, ${esc(bookName(b))} ${c}:${f.dataset.fn}</div>${(DB.notes[k] || []).map(n => `<p class="prose" style="margin:10px 0 0">${esc(n)}</p>`).join('')}`); });
+    $('#rd-done', el).onclick = () => { const k = `${b}.${c}`; if (!S.read[k]) { S.read[k] = dayKey(); addXP(15); markPlanProgress(b, c); checkBadges(); save(); } const n = nextCh(b, c); if (n) openReader(n.b, n.c); else refreshTab('oku'); };
+    $('#rd-prev', el).onclick = () => { const p = prevCh(b, c); p && openReader(p.b, p.c); };
+    $('#rd-next', el).onclick = () => { const p = nextCh(b, c); p && openReader(p.b, p.c); };
+    if (SEL) { const e = $(`[data-v="${SEL.v}"]`, el); e && e.classList.add('sel'); }
+  }
+};
+function prevCh(b, c) { if (c > 1) return { b, c: c - 1 }; const i = DB.books.findIndex(x => x.id === b); if (i > 0) { const p = DB.books[i - 1]; return { b: p.id, c: p.c.length }; } return null; }
+function nextCh(b, c) { const bk = DB.byId[b]; if (c < bk.c.length) return { b, c: c + 1 }; const i = DB.books.findIndex(x => x.id === b); if (i < DB.books.length - 1) return { b: DB.books[i + 1].id, c: 1 }; return null; }
+
+function selectVerse(v) {
+  const { b, c } = S.last;
+  $$('#tab-oku .v.sel').forEach(e => e.classList.remove('sel'));
+  if (SEL && SEL.v === v) { hideActions(); return; }
+  SEL = { b, c, v }; $(`#tab-oku [data-v="${v}"]`).classList.add('sel');
+  const k = vkey(b, c, v); const bar = $('#actions');
+  bar.innerHTML = `<button class="sw" data-hl="gold" aria-label="Altın vurgula"><i style="background:#F2D27A"></i></button><button class="sw" data-hl="blue" aria-label="Mavi vurgula"><i style="background:#9DBCE8"></i></button><button class="sw" data-hl="green" aria-label="Yeşil vurgula"><i style="background:#A9D8B6"></i></button>
+    ${S.hl[k] ? '<button data-hl="none">Vurguyu kaldır</button>' : ''}<button data-a="note">${S.notes[k] ? 'Notu düzenle' : 'Not'}</button><button data-a="save">${S.saved.includes(`${b} ${c}:${v}`) ? 'Kayıtlı ✓' : 'Kaydet'}</button>
+    <button data-a="study" style="color:#F2D27A;font-weight:600">Çalış</button><button data-a="mem">Ezberle</button><button data-a="img">Görsel</button><button data-a="copy">Kopyala</button>`;
+  bar.classList.add('in');
+  $$('[data-hl]', bar).forEach(x => x.onclick = () => { const h = x.dataset.hl; if (h === 'none') delete S.hl[k]; else S.hl[k] = h; save(); hideActions(); refreshTab('oku'); });
+  $$('[data-a]', bar).forEach(x => x.onclick = () => {
+    const ref = `${b} ${c}:${v}`; const text = plain(verseText(b, c, v)); const name = `${bookName(b)} ${c}:${v}`;
+    const a = x.dataset.a; hideActions();
+    if (a === 'note') openNote(k, name, text);
+    if (a === 'save') { toggleSaved(ref); }
+    if (a === 'mem') { if (!S.mem[ref]) { S.mem[ref] = { box: 0, due: dayKey() }; save(); toast('Ezber kartlarına eklendi'); } else toast('Zaten ezber kartlarında'); }
+    if (a === 'img') openShareImage(ref, text, name);
+    if (a === 'study') openStudy(b, c, v);
+    if (a === 'copy') copyText(`${text}\n${name} (YTC)`);
+  });
+}
+function hideActions() { const bar = $('#actions'); if (bar) bar.classList.remove('in'); if (SEL) { $$('#tab-oku .v.sel').forEach(e => e.classList.remove('sel')); SEL = null; } }
+function openNote(k, name, text) {
+  openSheet(`<div class="small gold" style="font-weight:600">${esc(name)}</div><p class="serif" style="font-size:19px;line-height:27px;margin:6px 0 14px">${esc(text)}</p>
+    <label class="small" for="note-t">Notun</label><textarea id="note-t" class="field" rows="5" style="margin-top:6px" placeholder="Bu ayet sana ne söylüyor?">${esc(S.notes[k] || '')}</textarea>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="note-save">Kaydet</button>${S.notes[k] ? '<button class="pill ghost" id="note-del">Sil</button>' : ''}</div>`, sh => {
+    $('#note-save', sh).onclick = () => { const t = $('#note-t', sh).value.trim(); if (t) S.notes[k] = t; else delete S.notes[k]; save(); closeSheet(); refreshTab('oku'); toast('Not kaydedildi'); };
+    const d = $('#note-del', sh); if (d) d.onclick = () => { delete S.notes[k]; save(); closeSheet(); refreshTab('oku'); toast('Not silindi'); };
+  });
+}
+function openBookPicker() {
+  let test = DB.byId[S.last.b].t; let chosen = null;
+  const draw = () => {
+    if (chosen) {
+      const bk = DB.byId[chosen];
+      return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><button class="gold tap" id="bp-back" style="min-height:44px;font-size:16px">‹ Kitaplar</button><h2 class="sec" style="flex:1;text-align:right">${esc(bk.n)}</h2></div>
+        ${DB.content.books[chosen] ? `<p class="small" style="margin:0 0 12px">${esc(DB.content.books[chosen])}</p>` : ''}
+        <div class="grid">${bk.c.map((_, i) => `<button data-c="${i + 1}" class="${S.read[`${chosen}.${i + 1}`] ? 'read' : ''}">${i + 1}</button>`).join('')}</div>`;
+    }
+    const L = DB.books.filter(x => x.t === test);
+    return `<div class="seg" style="margin-bottom:14px"><button class="${test === 'OT' ? 'on' : ''}" data-t="OT">Eski Antlaşma</button><button class="${test === 'NT' ? 'on' : ''}" data-t="NT">Yeni Antlaşma</button></div>
+      <div class="bookgrid">${L.map(x => `<button data-b="${x.id}" style="${x.id === S.last.b ? 'box-shadow:inset 0 0 0 2px var(--gold)' : ''}">${esc(x.n)}</button>`).join('')}</div>`;
+  };
+  const sh = openSheet(draw(), bind);
+  function bind(s) {
+    $$('[data-t]', s).forEach(x => x.onclick = () => { test = x.dataset.t; topSheet().refresh(draw()); });
+    $$('[data-b]', s).forEach(x => x.onclick = () => { chosen = x.dataset.b; topSheet().refresh(draw()); s.scrollTop = 0; });
+    const bb = $('#bp-back', s); if (bb) bb.onclick = () => { chosen = null; topSheet().refresh(draw()); };
+    $$('[data-c]', s).forEach(x => x.onclick = () => { closeSheet(); openReader(chosen, +x.dataset.c); });
+  }
+}
+function openTextSettings() {
+  const draw = () => `<h2 class="sec" style="margin-bottom:14px">Okuma ayarları</h2>
+    <div class="small" style="margin-bottom:8px">Yazı boyutu</div>
+    <div style="display:flex;align-items:center;gap:12px"><span class="serif" style="font-size:15px">A</span><input id="ts-size" type="range" min="16" max="28" step="1" value="${S.prefs.size}" style="flex:1;accent-color:var(--gold);height:44px" aria-label="Yazı boyutu"><span class="serif" style="font-size:26px">A</span></div>
+    <div class="small" style="margin:14px 0 8px">Görünüm</div>
+    <div class="seg"><button data-th="auto" class="${S.prefs.theme === 'auto' ? 'on' : ''}">Otomatik</button><button data-th="light" class="${S.prefs.theme === 'light' ? 'on' : ''}">Gündüz</button><button data-th="dark" class="${S.prefs.theme === 'dark' ? 'on' : ''}">Gece</button></div>
+    <button class="row tap" id="ts-jw" style="margin-top:12px"><span class="grow"><span>Yeşua'nın sözleri altın renkte</span><span class="small">Kırmızı harfli İncil geleneğinin altın versiyonu</span></span><span class="switch ${S.prefs.jw ? 'on' : ''}"></span></button>
+    <p class="serif" style="font-size:${S.prefs.size}px;line-height:1.6;margin:14px 0 0">Başlangıçta Söz vardı.</p>`;
+  openSheet(draw(), function bind(s) {
+    $('#ts-size', s).oninput = e => { S.prefs.size = +e.target.value; applyTheme(); save(); $('p.serif', s).style.fontSize = S.prefs.size + 'px'; };
+    $$('[data-th]', s).forEach(x => x.onclick = () => { S.prefs.theme = x.dataset.th; save(); applyTheme(); topSheet().refresh(draw()); refreshTab(TAB); });
+    $('#ts-jw', s).onclick = () => { S.prefs.jw = !S.prefs.jw; save(); applyTheme(); topSheet().refresh(draw()); };
+  });
+}
+function openSearch() {
+  const p = pushPage('Ara', `<div style="padding:12px 16px 0"><label style="height:44px;border-radius:22px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px"><span style="stroke:var(--ink3);display:flex">${ICON.search}</span><input id="sq" type="search" enterkeyhint="search" placeholder="Kelime ya da ayet (örn. Yuhanna 3:16)" style="flex:1;border:0;outline:0;background:transparent;font-size:16px" aria-label="Arama"></label></div><div id="sr" style="padding:6px 20px 0"></div>`, pg => {
+    const inp = $('#sq', pg); setTimeout(() => inp.focus(), 400);
+    let t; inp.oninput = () => { clearTimeout(t); t = setTimeout(() => runSearch(inp.value, $('#sr', pg)), 220); };
+  });
+}
+function runSearch(q, out) {
+  q = q.trim(); if (q.length < 2) { out.innerHTML = '<p class="empty">En az iki harf yaz.</p>'; return; }
+  // reference like "Yuhanna 3:16" or "yuhanna 3"
+  const m = q.match(/^(.+?)\s+(\d+)(?::(\d+))?$/);
+  if (m) { const bk = DB.books.find(x => lower(x.n) === lower(m[1].trim()) || lower(x.n).startsWith(lower(m[1].trim()))); if (bk && +m[2] <= bk.c.length) { out.innerHTML = `<button class="row tap" id="jump"><span class="grow"><span style="font-weight:600">${esc(bk.n)} ${m[2]}${m[3] ? ':' + m[3] : ''}</span><span class="small">Bu bölüme git</span></span>${ICON.chev}</button>`; $('#jump', out).onclick = () => openReader(bk.id, +m[2], m[3] ? +m[3] : null); return; } }
+  const needle = lower(q); const res = []; let total = 0;
+  for (const bk of DB.books) for (let c = 1; c <= bk.c.length; c++) for (const x of chapterVerses(bk.id, c)) { if (x.t && lower(plain(x.t)).includes(needle)) { total++; if (res.length < 80) res.push({ b: bk.id, c, v: x.lo, t: plain(x.t), n: x.n }); } }
+  if (!total) { out.innerHTML = `<p class="empty">"${esc(q)}" için sonuç bulunamadı.</p>`; return; }
+  const hi = s => { const i = lower(s).indexOf(needle); if (i < 0) return esc(s); return esc(s.slice(0, i)) + `<mark style="background:var(--goldsoft);color:inherit;border-radius:3px">${esc(s.slice(i, i + q.length))}</mark>` + esc(s.slice(i + q.length)); };
+  out.innerHTML = `<p class="small" style="margin:10px 0">${total} ayet${total > 80 ? ', ilk 80 gösteriliyor' : ''}</p>` + res.map((r, i) => `<button class="row tap" data-i="${i}" style="align-items:flex-start"><span class="grow"><span class="small gold" style="font-weight:600">${esc(bookName(r.b))} ${r.c}:${r.n}</span><span class="serif" style="font-size:17px;line-height:24px">${hi(r.t)}</span></span></button>`).join('');
+  $$('[data-i]', out).forEach(b => b.onclick = () => { const r = res[b.dataset.i]; openReader(r.b, r.c, r.v); });
+}
+
+/* ---------- explore (Keşfet tab) ---------- */
+TABS.kesfet = {
+  render(anim) {
+    const C = DB.content; const r = anim ? 'rise' : '';
+    return `${crossSVG(anim)}
+    <header class="hdr" style="flex-direction:column;align-items:stretch;gap:12px"><h1 class="big">Keşfet</h1>
+      <button class="tap" id="ex-search" style="height:40px;border-radius:20px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--ink3);font-size:16px"><span style="display:flex;stroke:var(--ink3)">${ICON.search}</span>Kutsal Kitap'ta ara</button></header>
+    <button class="banner tap ${r}" id="ex-qa" style="margin:18px 16px 0;width:calc(100% - 32px);animation-delay:250ms"><img src="${IMG('p-yesua')}" alt=""><span class="t"><span class="small gold" style="font-weight:600">İlk kez mi okuyorsun?</span><span class="h">Merak edenler için</span><span class="small">10 sık sorulan soru, sade cevaplar</span></span></button>
+    <div style="margin:24px 20px 12px;display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec">Büyük hikâye</h2><span class="small">${C.story.length} bölüm</span></div>
+    <div class="rail ${r}" style="animation-delay:300ms">${C.story.map((s, i) => `<button class="story tap" data-story="${i}"><img src="${IMG(s.img)}" alt="" loading="lazy"><span class="t"><span class="n">Bölüm ${i + 1}</span><span class="h">${esc(s.title)}</span><span class="r">${esc(s.ref)}</span></span></button>`).join('')}</div>
+    <h2 class="sec" style="margin:24px 20px 12px">Kişiler</h2>
+    <div class="rail ${r}" style="gap:6px;animation-delay:400ms">${C.people.map((p, i) => `<button class="person tap" data-person="${i}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy"><b>${esc(p.name)}</b>${p.known !== p.name ? `<span>${esc(p.known)}</span>` : '<span>&nbsp;</span>'}</button>`).join('')}</div>
+    <div style="margin:24px 20px 12px;display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec">Derin çalışma</h2><button class="small gold tap" id="ex-words" style="font-weight:600;min-height:36px">Kelime sözlüğü ›</button></div>
+    <div class="rail">${STUDY.guides.map(g => { const d = (S.guides[g.id] || []).length; return `<button class="story tap" data-guide="${g.id}" style="width:220px;height:150px"><img src="${IMG(g.img)}" alt="" loading="lazy"><span class="t"><span class="n">${d ? `${d}/${g.days.length} gün` : `${g.days.length} gün`}</span><span class="h" style="font-size:22px;line-height:25px">${esc(g.title)}</span></span></button>`; }).join('')}</div>
+    <button class="row tap" id="ex-word-day" style="margin:10px 20px 0;width:calc(100% - 40px)"><span class="serif" style="font-size:30px;color:var(--goldtext);min-width:64px;text-align:center" dir="auto">${esc(dailyWord().orig)}</span><span class="grow"><span class="small gold" style="font-weight:600">Bugünün kelimesi</span><span style="font-weight:600">${esc(dailyWord().tr)}, ${esc(dailyWord().tl)}</span><span class="small">${esc(dailyWord().mean)}</span></span>${ICON.chev}</button>
+    <h2 class="sec" style="margin:24px 20px 8px">Okuma planları</h2>
+    <div class="list">${C.plans.map(p => { const st = S.plans[p.id]; return `<button class="row tap" data-plan="${p.id}"><img src="${IMG(p.img)}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none"><span class="grow"><span style="font-weight:600">${esc(p.title)}</span><span class="small">${st ? (st.finished ? 'Tamamlandı ✓' : `${st.done.length}/${p.days.length} gün`) : `${p.days.length} gün`}</span></span>${ICON.chev}</button>`; }).join('')}</div>
+    <button class="banner tap" id="ex-par" style="margin:22px 16px 0;width:calc(100% - 32px)"><img src="${IMG('b-musrif')}" alt=""><span class="t"><span class="h">Yeşua'nın benzetmeleri</span><span class="small">Eve dönen oğul, kayıp koyun, iyi Samiriyeli ve daha fazlası</span></span></button>
+    <h2 class="sec" style="margin:24px 20px 8px">Bir dakikada kitaplar</h2>
+    <div class="list">${[['OT', 'Eski Antlaşma', '39 kitap'], ['NT', 'Yeni Antlaşma', '27 kitap']].map(([t, n, k]) => `<button class="row tap" data-books="${t}"><span class="grow"><span style="font-weight:600">${n}</span><span class="small">${k}, her biri tek cümlede</span></span>${ICON.chev}</button>`).join('')}</div>`;
+  },
+  bind(el) {
+    $('#ex-search', el).onclick = openSearch;
+    $('#ex-qa', el).onclick = openQA;
+    $('#ex-par', el).onclick = openParables;
+    $('#ex-words', el).onclick = openWords;
+    $('#ex-word-day', el).onclick = () => { const w = dailyWord(); openSheet(wordCard(w, true), sh => $$('[data-goto]', sh).forEach(x => x.onclick = () => { const r = parseRef(x.dataset.goto); closeSheet(); openReader(r.b, r.c, r.v1); })); };
+    $$('[data-guide]', el).forEach(b => b.onclick = () => openGuide(b.dataset.guide));
+    $$('[data-story]', el).forEach(b => b.onclick = () => openStory(+b.dataset.story));
+    $$('[data-person]', el).forEach(b => b.onclick = () => openPerson(+b.dataset.person));
+    $$('[data-plan]', el).forEach(b => b.onclick = () => openPlan(b.dataset.plan));
+    $$('[data-books]', el).forEach(b => b.onclick = () => openBooks(b.dataset.books));
+  }
+};
+function verseBlock(v) { return `<div style="padding:14px 0;border-top:.5px solid var(--line)"><p class="serif" style="margin:0 0 4px;font-size:19px;line-height:27px;white-space:pre-line">${esc(v.text)}</p><button class="small gold tap" data-goto="${esc(v.ref)}" style="font-weight:600;min-height:32px">${esc(v.name)} ›</button></div>`; }
+function bindGoto(p) { $$('[data-goto]', p).forEach(b => b.onclick = () => { const r = parseRef(b.dataset.goto); openReader(r.b, r.c, r.v1); }); }
+function openStory(i) {
+  const s = DB.content.story[i]; const r = parseRef(s.start);
+  pushPage(s.title, `<img class="pic" src="${IMG(s.img)}" alt="">
+    <div style="padding:20px">
+      <div class="small gold" style="font-weight:600">Bölüm ${i + 1} / ${DB.content.story.length}, ${esc(s.ref)}</div>
+      <h1 class="serif" style="font:500 32px/37px var(--serif);margin:6px 0 12px">${esc(s.title)}</h1>
+      <p class="prose" style="margin:0 0 18px">${esc(s.text)}</p>
+      <div class="small" style="margin-bottom:2px">Anahtar ayet</div>${verseBlock(s.keyv)}
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="pill" id="st-read">${esc(bookName(r.b))} ${r.c}'i oku</button>${i < DB.content.story.length - 1 ? `<button class="pill ghost" id="st-next">Sonraki bölüm ›</button>` : ''}</div>
+    </div>`, p => { bindGoto(p); $('#st-read', p).onclick = () => openReader(r.b, r.c); const n = $('#st-next', p); if (n) n.onclick = () => { popPage(); setTimeout(() => openStory(i + 1), 60); }; });
+}
+function openPerson(i) {
+  const pr = DB.content.people[i]; const r = parseRef(pr.read);
+  pushPage(pr.name, `<div style="display:flex;flex-direction:column;align-items:center;padding:24px 20px 0;text-align:center">
+      <img src="${IMG(pr.img)}" alt="${esc(pr.name)}" style="width:132px;height:132px;border-radius:66px;object-fit:cover;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold),0 0 30px rgba(240,190,80,.45)">
+      <h1 class="serif" style="font:500 34px/40px var(--serif);margin:16px 0 0">${esc(pr.name)}</h1>
+      <div class="small">${pr.known !== pr.name ? esc(pr.known) + ', ' : ''}${esc(pr.line)}</div></div>
+    <div style="padding:16px 20px 0"><p class="prose" style="margin:0 0 16px">${esc(pr.bio)}</p>
+      <div class="small" style="margin-bottom:2px">Önemli ayetler</div>${pr.verses.map(verseBlock).join('')}
+      <button class="pill block" id="pr-read" style="margin-top:14px">${esc(bookName(r.b))} ${r.c} ile başla</button></div>`, p => { bindGoto(p); $('#pr-read', p).onclick = () => openReader(r.b, r.c); });
+}
+function openBooks(t) {
+  const L = DB.books.filter(b => b.t === t);
+  pushPage(t === 'OT' ? 'Eski Antlaşma' : 'Yeni Antlaşma', `<div class="list" style="padding-top:8px">${L.map(b => `<button class="row tap" data-b="${b.id}"><span class="grow"><span style="font-weight:600">${esc(b.n)}</span><span class="small">${esc(DB.content.books[b.id])}, ${b.c.length} bölüm</span></span>${ICON.chev}</button>`).join('')}</div>`,
+    p => $$('[data-b]', p).forEach(x => x.onclick = () => openReader(x.dataset.b, 1)));
+}
+function openParables() {
+  const L = DB.content.parables;
+  pushPage('Benzetmeler', `<div style="padding:12px 20px 0"><p class="prose" style="margin:0 0 10px;color:var(--ink2)">Yeşua derin gerçekleri gündelik hayattan hikâyelerle anlattı.</p>${L.map((x, i) => `<button class="row tap" data-p="${i}" style="align-items:flex-start;padding:14px 0"><span class="grow"><span class="serif" style="font-size:21px">${esc(x.title)}</span><span class="small" style="margin-top:2px">${esc(x.text)}</span><span class="small gold" style="font-weight:600;margin-top:4px">${esc(x.name)}</span></span>${ICON.chev}</button>`).join('')}</div>`,
+    p => $$('[data-p]', p).forEach(b => b.onclick = () => { const x = L[b.dataset.p]; const r = parseRef(x.ref); openReader(r.b, r.c, r.v1); }));
+}
+function openQA() {
+  const L = DB.content.qa;
+  pushPage('Merak edenler için', `<div style="padding:12px 20px 0"><p class="prose" style="margin:0 0 8px;color:var(--ink2)">Kutsal Kitap'ı ilk kez tanıyanların sık sorduğu sorular. Cevaplar Hristiyan inancını kısaca ve saygıyla anlatır.</p>
+    ${L.map((x, i) => `<details class="qa"${i === 0 ? ' open' : ''}><summary><span style="flex:1">${esc(x.q)}</span>${ICON.chev}</summary><p class="prose" style="margin:0 0 6px">${esc(x.a)}</p>${x.refs.map(verseBlock).join('')}</details>`).join('')}
+    <p class="small" style="margin:18px 0 0">Başka bir sorun mu var? Yakınındaki bir kiliseye ya da bir Hristiyan arkadaşına sorabilirsin.</p></div>`, bindGoto);
+}
+function openPlans() {
+  pushPage('Okuma planları', `<div class="list" style="padding-top:8px">${DB.content.plans.map(p => `<button class="row tap" data-plan="${p.id}" style="padding:12px 0"><img src="${IMG(p.img)}" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none"><span class="grow"><span style="font-weight:600">${esc(p.title)}</span><span class="small">${esc(p.desc)}</span></span>${ICON.chev}</button>`).join('')}</div>`,
+    p => $$('[data-plan]', p).forEach(b => b.onclick = () => openPlan(b.dataset.plan)));
+}
+function openPlan(id) {
+  const p = DB.content.plans.find(x => x.id === id);
+  const body = () => { const st = S.plans[id]; return `<img class="pic" src="${IMG(p.img)}" alt="" style="height:200px"><div style="padding:18px 20px 0">
+    <h1 class="serif" style="font:500 30px/35px var(--serif);margin:0 0 6px">${esc(p.title)}</h1><p class="prose" style="margin:0 0 14px;color:var(--ink2)">${esc(p.desc)}</p>
+    ${st ? `<div class="progress" style="margin-bottom:6px"><i style="width:${Math.round(st.done.length / p.days.length * 100)}%"></i></div><div class="small" style="margin-bottom:10px">${st.done.length} / ${p.days.length} gün tamamlandı</div>` : `<button class="pill block" id="pl-start" style="margin-bottom:12px">Plana başla</button>`}
+    ${p.days.map((d, i) => { const done = st && st.done.includes(i); return `<button class="row tap" data-d="${i}"><span class="check ${done ? 'done' : ''}">${done ? ICON.tick : ''}</span><span class="grow"><span style="${done ? 'color:var(--ink3)' : 'font-weight:500'}">${i + 1}. gün</span><span class="small">${esc(d.name)}</span></span>${ICON.chev}</button>`; }).join('')}
+    ${st ? `<button class="small tap" id="pl-reset" style="margin-top:16px;min-height:44px;color:var(--ink3)">Planı bırak</button>` : ''}</div>`; };
+  const pg = pushPage(p.title, body(), bind);
+  function bind(pg) {
+    const s = $('#pl-start', pg); if (s) s.onclick = () => { S.plans[id] = { start: dayKey(), done: [] }; save(); pg.refresh(body()); toast('Plan başladı'); };
+    $$('[data-d]', pg).forEach(b => b.onclick = () => { if (!S.plans[id]) { S.plans[id] = { start: dayKey(), done: [] }; save(); } const r = parseRef(p.days[+b.dataset.d].ref); openReader(r.b, r.c); });
+    const rs = $('#pl-reset', pg); if (rs) rs.onclick = () => { delete S.plans[id]; save(); pg.refresh(body()); };
+  }
+}
+function markPlanProgress(b, c) {
+  for (const p of DB.content.plans) { const st = S.plans[p.id]; if (!st) continue; p.days.forEach((d, i) => { if (d.ref === `${b} ${c}` && !st.done.includes(i)) { st.done.push(i); toast(`${p.title}: ${i + 1}. gün tamam`); updateGroupProgress(p.id, st.done.length); } }); if (st.done.length === p.days.length && !st.finished) { st.finished = dayKey(); addXP(50); setTimeout(() => toast('Planı tamamladın!'), 900); } }
+}
+
+/* ---------- play (Oyna tab) ---------- */
+function weekCount() { return weekDays().filter(d => d.on).length; }
+function dailyQuizSet() { const rnd = seeded(hash('quiz' + dayKey())); return shuffle(DB.content.quiz.map((_, i) => i), rnd).slice(0, 5); }
+function dueMem() { const k = dayKey(); return Object.entries(S.mem).filter(([, m]) => m.due <= k).map(([r]) => r); }
+TABS.oyna = {
+  render(anim) {
+    const L = level(); const wc = weekCount(); const qd = S.quiz[dayKey()]; const r = anim ? 'rise' : '';
+    const circ = 2 * Math.PI * 18; const frac = wc / 7;
+    return `${crossSVG(anim)}
+    <header class="hdr"><h1 class="big">Oyna</h1>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px"><span style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:15px;font-weight:600">Bu hafta ${wc} gün</span><span class="small">${wc >= 7 ? 'Rozet kazandın' : `${7 - wc} gün sonra rozet`}</span></span>
+      <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Bu hafta 7 günün ${wc}'i"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--goldsoft)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(circ * frac).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 22 22)" style="${anim && !reduced() ? `stroke-dashoffset:${(circ * frac).toFixed(1)};animation:ringIn 1100ms var(--ease) 400ms forwards` : ''}"/></svg></div></header>
+    <style>@keyframes ringIn{to{stroke-dashoffset:0}}</style>
+    <section class="card ${r}" style="margin:18px 16px 0;overflow:hidden;animation-delay:350ms">
+      <div style="position:relative;height:150px"><img src="${IMG('q-coban')}" alt="" style="width:100%;height:150px;object-fit:cover;object-position:50% 25%;display:block">
+        <span style="position:absolute;left:14px;top:12px;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.88);color:#16161A;display:flex;align-items:center;font-size:13px;font-weight:600">Günün sorusu</span></div>
+      <div style="padding:16px 20px 18px"><p class="serif" style="margin:0 0 4px;font-size:24px;line-height:29px">${qd && qd.done ? `Bugün ${qd.score}/5 doğru` : '5 soruluk günlük quiz'}</p>
+        <p class="small" style="margin:0 0 14px">${qd && qd.done ? 'Yarın yeni sorular seni bekliyor.' : 'Her doğru cevap 5 XP. Yaklaşık 2 dakika.'}</p>
+        <button class="pill" id="pl-quiz">${qd && qd.done ? 'Cevaplara bak' : (qd ? 'Devam et' : 'Başla')}</button></div>
+    </section>
+    <div class="${r}" style="margin:20px 20px 0;animation-delay:450ms">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><h2 class="sec">Seviye ${L.n}, ${L.title}</h2><span class="small">${S.xp} XP</span></div>
+      <div class="progress"><i style="width:${Math.round(L.into / L.need * 100)}%"></i></div><div class="small" style="margin-top:4px">Sonraki seviyeye ${L.need - L.into} XP</div></div>
+    <div class="list" style="margin-top:14px">
+      <button class="row tap" id="pl-who"><span class="grow"><span style="font-weight:600">Kim söyledi?</span><span class="small">Sözü sahibine bağla${S.who.best ? `, en iyi skorun ${S.who.best}/8` : ''}</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pl-mem"><span class="grow"><span style="font-weight:600">Ezber kartları</span><span class="small">${Object.keys(S.mem).length ? `${dueMem().length} kart bugün tekrar bekliyor` : 'Ayetleri adım adım ezberle'}</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pl-saved"><span class="grow"><span style="font-weight:600">Kaydettiğin ayetler</span><span class="small">${S.saved.length} ayet</span></span>${ICON.chev}</button>
+    </div>
+    <h2 class="sec" style="margin:22px 20px 12px">Rozetler</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px">${DB.content.badges.map(b => `<div class="badge ${S.badges[b.id] ? 'got' : ''}"><span class="m">${S.badges[b.id] ? crossSVG(false, 16, 24, 2.6).replace('class="cross"', 'style="position:static;margin:0;filter:none" class="x"').replace(/#D4A63F/g, '#fff') : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink3)" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}</span><b>${esc(b.title)}</b><span>${esc(b.desc)}</span></div>`).join('')}</div>`;
+  },
+  bind(el) {
+    $('#pl-quiz', el).onclick = startDailyQuiz;
+    $('#pl-who', el).onclick = startWho;
+    $('#pl-mem', el).onclick = openMemory;
+    $('#pl-saved', el).onclick = openSaved;
+  }
+};
+function startDailyQuiz() {
+  const k = dayKey(); const ids = dailyQuizSet(); if (!S.quiz[k]) S.quiz[k] = { a: [], done: false, score: 0 };
+  const st = S.quiz[k];
+  const body = () => {
+    if (st.done) return `<div style="padding:20px"><h1 class="serif" style="font:500 32px/38px var(--serif);margin:0 0 6px">${st.score}/5 doğru</h1><p class="sub" style="margin:0 0 14px">${st.score >= 4 ? 'Harika! ' : ''}Yarın yeni sorular gelecek.</p>
+      ${ids.map((qi, n) => { const q = DB.content.quiz[qi]; const ok = st.a[n] === q.a; return `<div style="padding:14px 0;border-top:.5px solid var(--line)"><div class="small" style="color:${ok ? 'var(--green)' : 'var(--ink3)'};font-weight:600">${ok ? 'Doğru' : 'Yanlış'}</div><div style="font-weight:600;margin:2px 0">${esc(q.q)}</div><div class="small">Cevap: ${esc(q.o[q.a])}</div><p class="serif" style="margin:6px 0 0;font-style:italic;color:var(--goldtext);font-size:16px;line-height:22px">“${esc(q.text)}” ${esc(q.name)}</p></div>`; }).join('')}
+      <button class="pill block" data-back2 style="margin-top:14px">Tamam</button></div>`;
+    const n = st.a.length; const q = DB.content.quiz[ids[n]]; const answered = st.cur !== undefined;
+    return `<div style="padding:16px 20px 0"><div style="display:flex;gap:6px;margin-bottom:16px">${ids.map((_, i) => `<i style="flex:1;height:5px;border-radius:3px;background:${i < n ? 'var(--gold)' : (i === n ? 'var(--goldsoft)' : 'var(--surface2)')}"></i>`).join('')}</div>
+      <div class="small gold" style="font-weight:600">Soru ${n + 1} / 5</div>
+      <p class="serif" style="font-size:26px;line-height:32px;margin:6px 0 14px">${esc(q.q)}</p>
+      ${q.o.map((o, i) => { let cls = ''; let mark = ''; if (answered) { if (i === q.a) { cls = 'right'; mark = '✓'; } else if (i === st.cur) { cls = 'dim'; mark = '✕'; } else cls = 'dim'; } return `<button class="opt ${cls}" data-o="${i}" ${answered ? 'disabled' : ''}><span style="flex:1">${esc(o)}</span><span>${mark}</span></button>`; }).join('')}
+      ${answered ? `<p class="serif" style="margin:10px 0 16px;font-style:italic;color:var(--goldtext);font-size:17px;line-height:23px">“${esc(q.text)}” ${esc(q.name)}</p><button class="pill block" id="qz-next">${n === 4 ? 'Sonucu gör' : 'Sonraki soru'}</button>` : ''}</div>`;
+  };
+  const pg = pushPage('Günün sorusu', body(), bind);
+  function bind(p) {
+    $$('[data-o]', p).forEach(b => b.onclick = () => { const q = DB.content.quiz[ids[st.a.length]]; st.cur = +b.dataset.o; if (st.cur === q.a) { S.correct++; addXP(5); haptic('success'); } else haptic('warning'); save(); p.refresh(body()); });
+    const nx = $('#qz-next', p); if (nx) nx.onclick = () => { st.a.push(st.cur); delete st.cur; if (st.a.length === 5) { st.done = true; st.score = st.a.filter((a, i) => a === DB.content.quiz[ids[i]].a).length; journeyDone('quiz'); checkBadges(); } save(); p.refresh(body()); p.scrollTop = 0; };
+    const b2 = $('[data-back2]', p); if (b2) b2.onclick = () => popPage();
+  }
+}
+function startWho() {
+  const rounds = shuffle(DB.content.who).slice(0, 8).map(w => ({ ...w, opts: shuffle([w.a, ...w.o]) }));
+  let i = 0, score = 0, pick = null;
+  const body = () => {
+    if (i >= rounds.length) return `<div style="padding:30px 20px;text-align:center"><h1 class="serif" style="font:500 40px/46px var(--serif);margin:0">${score}/${rounds.length}</h1><p class="sub">${score === rounds.length ? 'Kusursuz!' : score >= 5 ? 'Çok iyi!' : 'Tekrar dene, her seferinde farklı sözler gelir.'}</p><div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="pill" id="wh-again">Tekrar oyna</button><button class="pill ghost" data-back2>Bitir</button></div></div>`;
+    const r = rounds[i];
+    return `<div style="padding:16px 20px 0"><div class="small gold" style="font-weight:600">${i + 1} / ${rounds.length}, skor ${score}</div>
+      <div class="flash" style="margin:12px 0 14px;min-height:170px"><span class="serif" style="font-size:44px;line-height:20px;color:var(--gold)">“</span><p class="quote" style="margin:0">${esc(r.quote)}</p></div>
+      <div class="small" style="margin-bottom:4px">Bunu kim söyledi?</div>
+      ${r.opts.map((o, k) => { let cls = ''; let mark = ''; if (pick !== null) { if (o === r.a) { cls = 'right'; mark = '✓'; } else { cls = 'dim'; if (k === pick) mark = '✕'; } } return `<button class="opt ${cls}" data-o="${k}" ${pick !== null ? 'disabled' : ''}><span style="flex:1">${esc(o)}</span><span>${mark}</span></button>`; }).join('')}
+      ${pick !== null ? `<button class="small gold tap" data-goto="${esc(r.ref)}" style="font-weight:600;min-height:40px;margin-top:4px">${esc(r.name)} ›</button><button class="pill block" id="wh-next" style="margin-top:8px">${i === rounds.length - 1 ? 'Sonuç' : 'Sonraki'}</button>` : ''}</div>`;
+  };
+  pushPage('Kim söyledi?', body(), bind);
+  function bind(p) {
+    $$('[data-o]', p).forEach(b => b.onclick = () => { pick = +b.dataset.o; if (rounds[i].opts[pick] === rounds[i].a) { score++; S.correct++; addXP(3); save(); haptic('success'); } else haptic('warning'); p.refresh(body()); });
+    const nx = $('#wh-next', p); if (nx) nx.onclick = () => { i++; pick = null; if (i >= rounds.length && score > S.who.best) { S.who.best = score; save(); } checkBadges(); p.refresh(body()); };
+    const ag = $('#wh-again', p); if (ag) ag.onclick = () => { popPage(); setTimeout(startWho, 80); };
+    const b2 = $('[data-back2]', p); if (b2) b2.onclick = () => popPage();
+    bindGoto(p);
+  }
+}
+const MEM_INT = [0, 1, 2, 4, 7, 15, 30];
+function clozeHTML(text, ref, reveal) {
+  const rnd = seeded(hash(ref)); const words = text.split(/(\s+)/);
+  return words.map(w => { const core = w.replace(/[.,;:!?“”‘’"'()\-]/g, ''); if (!/\S/.test(w) || core.length < 4 || rnd() > 0.38) return esc(w); return reveal ? `<b style="color:var(--goldtext)">${esc(w)}</b>` : `<span class="blank" aria-label="boşluk">&nbsp;</span>`; }).join('');
+}
+function openMemory() {
+  let mode = 'list', queue = [], cur = 0, reveal = false;
+  const body = () => {
+    if (mode === 'list') {
+      const refs = Object.keys(S.mem); const due = dueMem();
+      if (!refs.length) return `<div style="padding:20px"><p class="prose" style="margin:0 0 14px">Ezber kartları, ayetleri kısa tekrarlarla akılda tutmana yardım eder. Okurken bir ayete dokunup "Ezberle" diyerek kart ekleyebilirsin.</p><button class="pill block" id="mm-starter">Başlangıç için 8 ayet ekle</button></div>`;
+      return `<div style="padding:16px 20px 0">${due.length ? `<button class="pill block" id="mm-go">${due.length} kartı tekrar et</button>` : `<p class="sub" style="margin:0 0 6px">Bugün tekrar edilecek kart yok. Harika!</p>`}
+        <div style="margin-top:14px">${refs.map(r => { const m = S.mem[r]; return `<div class="row"><span class="grow"><span style="font-weight:600">${esc(refName(r))}</span><span class="small">${m.box >= 3 ? 'Ezberlendi ✓' : `Seviye ${m.box}/3`}, sonraki tekrar ${m.due <= dayKey() ? 'bugün' : m.due.split('-').reverse().slice(0, 2).join('.')}</span></span><button class="small tap" data-del="${esc(r)}" style="min-height:44px;color:var(--ink3)">Kaldır</button></div>`; }).join('')}</div></div>`;
+    }
+    if (cur >= queue.length) return `<div style="padding:30px 20px;text-align:center"><h1 class="serif" style="font:500 30px/36px var(--serif);margin:0 0 8px">Bugünlük bitti</h1><p class="sub">Tekrar zamanı gelince kartlar yine burada olacak.</p><button class="pill" id="mm-list" style="margin-top:14px">Kartlara dön</button></div>`;
+    const r = queue[cur]; const t = refText(r);
+    return `<div style="padding:16px 20px 0"><div class="small gold" style="font-weight:600">${cur + 1} / ${queue.length}</div>
+      <div class="flash" style="margin:12px 0 14px"><div class="small" style="margin-bottom:8px">${esc(refName(r))}</div><p class="serif" style="font-size:22px;line-height:34px;margin:0;white-space:pre-line">${clozeHTML(t, r, reveal)}</p></div>
+      ${reveal ? `<div style="display:flex;gap:10px"><button class="pill ghost" style="flex:1" id="mm-again">Tekrar sor</button><button class="pill" style="flex:1" id="mm-ok">Bildim</button></div>` : `<p class="small" style="margin:0 0 10px">Boşlukları aklından tamamla, sonra kontrol et.</p><button class="pill block" id="mm-show">Göster</button>`}</div>`;
+  };
+  pushPage('Ezber kartları', body(), bind);
+  function bind(p) {
+    const st = $('#mm-starter', p); if (st) st.onclick = () => { DB.content.memory.forEach(v => { if (!S.mem[v.ref]) S.mem[v.ref] = { box: 0, due: dayKey() }; }); save(); p.refresh(body()); };
+    const go = $('#mm-go', p); if (go) go.onclick = () => { queue = shuffle(dueMem()); cur = 0; reveal = false; mode = 'run'; p.refresh(body()); };
+    $$('[data-del]', p).forEach(b => b.onclick = () => { delete S.mem[b.dataset.del]; save(); p.refresh(body()); });
+    const sh = $('#mm-show', p); if (sh) sh.onclick = () => { reveal = true; p.refresh(body()); };
+    const ok = $('#mm-ok', p); if (ok) ok.onclick = () => { const m = S.mem[queue[cur]]; m.box = Math.min(m.box + 1, MEM_INT.length - 1); m.due = addDays(dayKey(), MEM_INT[m.box]); addXP(4); checkBadges(); save(); cur++; reveal = false; p.refresh(body()); };
+    const ag = $('#mm-again', p); if (ag) ag.onclick = () => { const m = S.mem[queue[cur]]; m.box = Math.max(0, m.box - 1); m.due = dayKey(); save(); queue.push(queue[cur]); cur++; reveal = false; p.refresh(body()); };
+    const ls = $('#mm-list', p); if (ls) ls.onclick = () => { mode = 'list'; p.refresh(body()); };
+  }
+}
+function openSaved() {
+  const body = () => S.saved.length ? `<div style="padding:8px 20px 0">${S.saved.map((r, i) => `<div style="padding:14px 0;border-bottom:.5px solid var(--line)"><p class="serif" style="margin:0 0 6px;font-size:19px;line-height:27px;white-space:pre-line">${esc(refText(r))}</p><div style="display:flex;align-items:center;gap:6px"><button class="small gold tap" data-goto="${esc(r)}" style="font-weight:600;flex:1;text-align:left;min-height:40px">${esc(refName(r))} ›</button><button class="icon-btn" data-img="${i}" aria-label="Görsel" style="background:var(--surface)">${ICON.share}</button><button class="small tap" data-rm="${i}" style="min-height:44px;color:var(--ink3);padding:0 8px">Kaldır</button></div></div>`).join('')}</div>`
+    : `<p class="empty">Henüz kaydedilmiş ayet yok. Bir ayete dokunup "Kaydet" diyebilirsin.</p>`;
+  pushPage('Kaydedilenler', body(), function bind(p) {
+    bindGoto(p);
+    $$('[data-rm]', p).forEach(b => b.onclick = () => { S.saved.splice(+b.dataset.rm, 1); save(); p.refresh(body()); });
+    $$('[data-img]', p).forEach(b => b.onclick = () => { const r = S.saved[+b.dataset.img]; openShareImage(r, refText(r), refName(r)); });
+  });
+}
+
+/* ---------- profile, prayers, privacy, verse image, groups ---------- */
+function openProfile() {
+  const L = level();
+  const body = () => `<div style="padding:18px 20px 0;display:flex;align-items:center;gap:14px">
+      <span style="width:60px;height:60px;border-radius:30px;background:var(--surface);display:flex;align-items:center;justify-content:center">${crossSVG(false, 20, 30, 2.6).replace('class="cross"', 'style="position:static;margin:0" class="x"')}</span>
+      <span style="display:flex;flex-direction:column"><b style="font-size:20px;font-weight:600">Seviye ${L.n}, ${L.title}</b><span class="small">${S.xp} XP, ${streak()} günlük seri, ${Object.keys(S.read).length} bölüm okundu</span>${S.badges.destekci || (NAT.supporter && NAT.supporter.active) ? '<span class="small gold" style="font-weight:700">Altın destekçi</span>' : ''}</span></div>
+    <h2 class="sec" style="margin:22px 20px 4px">Araçlar</h2>
+    <div class="list">
+      <button class="row tap" id="pf-pray"><span class="grow"><span style="font-weight:600">Dua defteri</span><span class="small">${S.prayers.length} dua, ${S.prayers.filter(p => p.answered).length} cevaplandı</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pf-pdf"><span class="grow"><span style="font-weight:600">PDF günlüğümü indir</span><span class="small">Dualar, notlar ve ayetler tek bir şık dosyada</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pf-guides"><span class="grow"><span style="font-weight:600">Derin çalışma</span><span class="small">Çalışma rehberleri ve kelime sözlüğü</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pf-img"><span class="grow"><span style="font-weight:600">Ayet görseli ve kilit ekranı</span><span class="small">Paylaşım ve duvar kağıdı için görsel oluştur</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pf-group"><span class="grow"><span style="font-weight:600">Birlikte okuma</span><span class="small">Arkadaşlarınla aynı planı oku</span></span>${ICON.chev}</button>
+      <button class="row tap" id="pf-saved"><span class="grow"><span style="font-weight:600">Kaydedilenler ve notlar</span><span class="small">${S.saved.length} ayet, ${Object.keys(S.notes).length} not</span></span>${ICON.chev}</button>
+    </div>
+    ${NATIVE ? `<button class="banner tap" id="pf-support" style="margin:18px 16px 0;width:calc(100% - 32px)"><img src="${IMG('hero-isik')}" alt=""><span class="t"><span class="small gold" style="font-weight:600">${NAT.supporter && NAT.supporter.active ? 'Destekçisin, teşekkürler' : 'Ücretsiz ve reklamsız kalması için'}</span><span class="h">Söz'ü destekle</span><span class="small">Aylık 49,99 ₺ ya da 99,99 ₺</span></span></button>` : ''}
+    <h2 class="sec" style="margin:22px 20px 4px">Ayarlar</h2>
+    <div class="list">
+      ${NATIVE ? `<button class="row tap" id="pf-remind"><span class="grow"><span style="font-weight:600">Günlük hatırlatma</span><span class="small">${S.reminder && S.reminder.on ? `Her gün ${pad2(S.reminder.hour)}:${pad2(S.reminder.minute)}` : 'Kapalı'}</span></span>${ICON.chev}</button>` : ''}
+      <button class="row tap" id="pf-lock"><span class="grow"><span style="font-weight:600">Gizlilik kilidi</span><span class="small">${S.prefs.pin ? 'Açık: uygulama şifreyle açılır' : 'Kapalı'}</span></span><span class="switch ${S.prefs.pin ? 'on' : ''}"></span></button>
+      ${S.prefs.pin ? `<button class="row tap" id="pf-now"><span class="grow"><span style="font-weight:600">Şimdi kilitle</span><span class="small">Ekranı hemen gizler</span></span>${ICON.chev}</button>` : ''}
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span style="font-weight:600">Görünüm</span><div class="seg"><button data-th="auto" class="${S.prefs.theme === 'auto' ? 'on' : ''}">Otomatik</button><button data-th="light" class="${S.prefs.theme === 'light' ? 'on' : ''}">Gündüz</button><button data-th="dark" class="${S.prefs.theme === 'dark' ? 'on' : ''}">Gece</button></div></div>
+      <button class="row tap" id="pf-text"><span class="grow"><span style="font-weight:600">Okuma ayarları</span><span class="small">Yazı boyutu ${S.prefs.size}</span></span>${ICON.chev}</button>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span style="font-weight:600">Deneyimin</span><div class="seg"><button data-lv="merak" class="${S.level === 'merak' ? 'on' : ''}">Merak</button><button data-lv="yeni" class="${S.level === 'yeni' ? 'on' : ''}">Yeni</button><button data-lv="derin" class="${S.level === 'derin' ? 'on' : ''}">Derin</button></div></div>
+      <button class="row tap" id="pf-about"><span class="grow"><span style="font-weight:600">Hakkında ve kaynaklar</span><span class="small">Çeviri lisansı, görsellerin sanatçıları</span></span>${ICON.chev}</button>
+    </div>
+    <p class="small" style="padding:16px 20px 0;line-height:1.5">${CAP.stateDoc ? 'Verilerin hesabına kaydediliyor; başka cihazda da aynı kalır.' : 'Verilerin yalnızca bu cihazda saklanıyor. Hiçbir sunucuya gönderilmez.'}</p>`;
+  pushPage('Profil', body(), function bind(p) {
+    $('#pf-pray', p).onclick = () => openPrayers(false);
+    $('#pf-pdf', p).onclick = openExport;
+    const su = $('#pf-support', p); if (su) su.onclick = openSupport;
+    const rm = $('#pf-remind', p); if (rm) rm.onclick = openReminders;
+    $('#pf-guides', p).onclick = openGuides;
+    $('#pf-img', p).onclick = () => { const dv = dailyVerse(); openShareImage(dv.ref, dv.text, dv.name); };
+    $('#pf-group', p).onclick = openGroups;
+    $('#pf-saved', p).onclick = openSavedNotes;
+    $('#pf-lock', p).onclick = () => { if (S.prefs.pin) { S.prefs.pin = null; save(); toast('Kilit kapatıldı'); p.refresh(body()); } else setPin(() => p.refresh(body())); };
+    const nw = $('#pf-now', p); if (nw) nw.onclick = () => showLock();
+    $('#pf-text', p).onclick = openTextSettings;
+    $('#pf-about', p).onclick = openAbout;
+    $$('[data-th]', p).forEach(x => x.onclick = () => { S.prefs.theme = x.dataset.th; save(); applyTheme(); p.refresh(body()); });
+    $$('[data-lv]', p).forEach(x => x.onclick = () => { S.level = x.dataset.lv; save(); p.refresh(body()); toast('Kaydedildi'); });
+  });
+}
+function openSavedNotes() {
+  const notes = Object.entries(S.notes);
+  pushPage('Notlar', `<div style="padding:8px 20px 0">${notes.length ? notes.map(([k, t]) => { const [b, c, v] = k.split('.'); return `<div style="padding:14px 0;border-bottom:.5px solid var(--line)"><button class="small gold tap" data-k="${esc(k)}" style="font-weight:600;min-height:36px">${esc(bookName(b))} ${c}:${v} ›</button><p class="prose" style="margin:2px 0 0">${esc(t)}</p></div>`; }).join('') : '<p class="empty">Henüz not yok. Okurken bir ayete dokunup "Not" diyebilirsin.</p>'}
+    <button class="pill block ghost" id="sv-saved" style="margin-top:16px">Kaydedilen ayetler (${S.saved.length})</button></div>`, p => {
+    $$('[data-k]', p).forEach(b => b.onclick = () => { const [bb, c, v] = b.dataset.k.split('.'); openReader(bb, +c, +v); });
+    $('#sv-saved', p).onclick = openSaved;
+  });
+}
+/* prayers */
+function openPrayers(fromJourney) {
+  let adding = fromJourney;
+  const body = () => `<div style="padding:14px 20px 0">
+    ${adding ? `<label class="small" for="pr-t">Bugünkü duan</label><textarea id="pr-t" class="field" rows="4" style="margin:6px 0 10px" placeholder="Tanrım, bugün..."></textarea>
+      <div style="display:flex;gap:10px"><button class="pill" id="pr-add">Kaydet</button><button class="pill ghost" id="pr-done">Sessizce dua ettim</button></div>`
+      : `<button class="pill block" id="pr-new">Yeni dua yaz</button>`}
+    <p class="small" style="margin:14px 0 4px">Dualarını yaz, cevaplandığında işaretle. Zamanla Tanrı'nın sadakatini geriye dönüp görürsün.</p>
+    ${S.prayers.length ? S.prayers.map((p, i) => `<div style="padding:14px 0;border-bottom:.5px solid var(--line);display:flex;gap:12px;align-items:flex-start">
+      <button class="check ${p.answered ? 'done' : ''}" data-ans="${i}" aria-label="${p.answered ? 'Cevaplanmadı olarak işaretle' : 'Cevaplandı olarak işaretle'}" style="margin-top:2px;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center"><span class="check ${p.answered ? 'done' : 'next'}">${p.answered ? ICON.tick : ''}</span></button>
+      <span style="flex:1"><p class="prose" style="margin:0;${p.answered ? 'color:var(--ink2)' : ''}">${esc(p.text)}</p><span class="small">${p.date.split('-').reverse().join('.')}${p.answered ? `, cevaplandı ${p.answered.split('-').reverse().join('.')}` : ''}</span></span>
+      <button class="small tap" data-del="${i}" style="min-height:44px;color:var(--ink3)">Sil</button></div>`).join('') : '<p class="empty">Henüz dua yok.</p>'}</div>`;
+  pushPage('Dua defteri', body(), function bind(p) {
+    const n = $('#pr-new', p); if (n) n.onclick = () => { adding = true; p.refresh(body()); setTimeout(() => $('#pr-t', p).focus(), 50); };
+    const a = $('#pr-add', p); if (a) a.onclick = () => { const t = $('#pr-t', p).value.trim(); if (!t) { toast('Önce bir şey yaz'); return; } S.prayers.unshift({ text: t, date: dayKey(), answered: null }); adding = false; save(); journeyDone('prayer'); checkBadges(); p.refresh(body()); };
+    const d = $('#pr-done', p); if (d) d.onclick = () => { journeyDone('prayer'); adding = false; p.refresh(body()); };
+    $$('[data-ans]', p).forEach(b => b.onclick = () => { const x = S.prayers[+b.dataset.ans]; x.answered = x.answered ? null : dayKey(); save(); if (x.answered) toast('Şükürler olsun'); p.refresh(body()); });
+    $$('[data-del]', p).forEach(b => b.onclick = () => { S.prayers.splice(+b.dataset.del, 1); save(); p.refresh(body()); });
+  });
+}
+/* privacy lock */
+async function sha(s) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('soz:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return 'p' + hash('soz:' + s); } }
+function keypad(title, sub, onDone) {
+  const w = document.createElement('div'); w.className = 'lock'; let code = '';
+  w.innerHTML = `${crossSVG(true, 40, 60, 2).replace('class="cross', 'style="position:static;margin:0" class="cross')}<div style="text-align:center"><div class="serif" style="font-size:26px">${esc(title)}</div><div class="small" id="kp-sub">${esc(sub)}</div></div><div class="dots">${'<i></i>'.repeat(4)}</div>
+    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'Sil' : k}">${k}</button>`).join('')}</div>`;
+  $('#app').appendChild(w);
+  const dots = () => $$('.dots i', w).forEach((d, i) => d.classList.toggle('on', i < code.length));
+  $$('[data-k]', w).forEach(b => b.onclick = async () => { const k = b.dataset.k; if (k === '⌫') code = code.slice(0, -1); else if (code.length < 4) code += k; dots(); if (code.length === 4) { const entered = code; code = ''; const ok = await onDone(entered, w); if (ok === false) { const d = $('.dots', w); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); } setTimeout(dots, ok === false ? 300 : 150); } });
+  return w;
+}
+function setPin(after) {
+  let first = null;
+  keypad('Şifre belirle', '4 haneli bir şifre seç', async (c, w) => {
+    if (!first) { first = c; $('#kp-sub', w).textContent = 'Onaylamak için tekrar gir'; return true; }
+    if (c !== first) { first = null; $('#kp-sub', w).textContent = 'Eşleşmedi, baştan seç'; return false; }
+    S.prefs.pin = await sha(c); save(); w.remove(); toast('Gizlilik kilidi açık'); after && after(); return true;
+  });
+}
+function showLock() {
+  if (!S.prefs.pin || $('.lock')) return; stopSpeak();
+  keypad('Söz', 'Şifreni gir', async (c, w) => { if (await sha(c) === S.prefs.pin) { w.style.transition = 'opacity 250ms ease'; w.style.opacity = 0; setTimeout(() => w.remove(), 260); return true; } $('#kp-sub', w).textContent = 'Yanlış şifre'; return false; });
+}
+/* verse image */
+const BGS = ['bg-isik', 'bg-coban', 'bg-dogum', 'bg-dag', 'bg-dirilis'];
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function wrapLines(ctx, text, maxW) { const out = []; for (const para of text.split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); } return out; }
+async function drawVerseImage(cv, text, name, bg, fmt) {
+  const W = 1080, H = fmt === 'square' ? 1080 : (fmt === 'lock' ? 2340 : 1920); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  try { await document.fonts.load('400 60px Newsreader'); } catch (e) { }
+  const img = await loadImg(IMG(bg)); const s = Math.max(W / img.width, H / img.height); const iw = img.width * s, ih = img.height * s;
+  ctx.filter = 'sepia(0.4) saturate(1.2) brightness(0.72)'; ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); ctx.filter = 'none';
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(10,8,4,0.15)'); g.addColorStop(0.5, 'rgba(10,8,4,0.45)'); g.addColorStop(1, 'rgba(10,8,4,0.7)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // cross with glow
+  const cx = W / 2, cy = fmt === 'lock' ? H * 0.36 : (fmt === 'square' ? 150 : H * 0.2); const ch = fmt === 'square' ? 110 : 160;
+  ctx.save(); ctx.strokeStyle = '#E9BE57'; ctx.lineWidth = ch / 16; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(240,190,80,0.95)'; ctx.shadowBlur = 40;
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo(cx, cy - ch / 2); ctx.lineTo(cx, cy + ch / 2); ctx.moveTo(cx - ch * 0.33, cy - ch * 0.2); ctx.lineTo(cx + ch * 0.33, cy - ch * 0.2); ctx.stroke(); }
+  ctx.restore();
+  let size = fmt === 'square' ? 66 : 86; const maxW = W - 180; let lines;
+  for (; size > 34; size -= 4) { ctx.font = `400 ${size}px Newsreader, Georgia, serif`; lines = wrapLines(ctx, text, maxW); if (lines.length * size * 1.3 < (fmt === 'square' ? 620 : 1000)) break; }
+  const lh = size * 1.3; const top = (fmt === 'lock' ? H * 0.47 : (fmt === 'square' ? 300 : H * 0.34)); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 12;
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * lh));
+  ctx.shadowBlur = 0; ctx.font = '600 38px -apple-system, Inter, sans-serif'; ctx.fillStyle = '#F2D27A'; ctx.fillText(name, W / 2, top + lines.length * lh + 36);
+  ctx.font = '500 28px -apple-system, Inter, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText('Söz, Yorumsuz Türkçe Çeviri', W / 2, H - (fmt === 'lock' ? 260 : 90));
+}
+function openShareImage(ref, text, name) {
+  let bg = BGS[hash(ref) % BGS.length], fmt = 'story'; text = text.replace(/\s*\n\s*/g, '\n');
+  const p = pushPage('Ayet görseli', `<div style="padding:14px 20px 0">
+      <div style="display:flex;justify-content:center"><canvas id="vi-cv" style="width:auto;max-width:100%;max-height:52vh;border-radius:18px;box-shadow:var(--shadow);background:var(--surface)"></canvas></div>
+      <div class="seg" style="margin:14px 0 10px"><button data-f="story" class="on">Hikâye</button><button data-f="square">Kare</button><button data-f="lock">Kilit ekranı</button></div>
+      <div class="rail" style="padding:0;gap:8px">${BGS.map(b => `<button data-bg="${b}" aria-label="Arka plan" style="width:58px;height:58px;border-radius:14px;overflow:hidden;flex:none;box-shadow:${b === bg ? '0 0 0 3px var(--gold)' : 'none'}"><img src="${IMG(b)}" alt="" style="width:100%;height:100%;object-fit:cover"></button>`).join('')}</div>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="pill" style="flex:1" id="vi-save">Görseli kaydet</button><button class="pill ghost" style="flex:1" id="vi-copy">Metni kopyala</button></div>
+      <p class="small" id="vi-hint" style="margin:10px 0 0">Kilit ekranı biçimi, iPhone'unda duvar kağıdı olarak kullanman için. Kaydettikten sonra Fotoğraflar'dan "Duvar Kağıdı Olarak Kullan" de.</p></div>`, pg => {
+    const cv = $('#vi-cv', pg); const redraw = () => drawVerseImage(cv, text, name, bg, fmt).catch(() => { });
+    redraw();
+    $$('[data-f]', pg).forEach(b => b.onclick = () => { fmt = b.dataset.f; $$('[data-f]', pg).forEach(x => x.classList.toggle('on', x === b)); redraw(); });
+    $$('[data-bg]', pg).forEach(b => b.onclick = () => { bg = b.dataset.bg; $$('[data-bg]', pg).forEach(x => x.style.boxShadow = x === b ? '0 0 0 3px var(--gold)' : 'none'); redraw(); });
+    $('#vi-copy', pg).onclick = () => copyText(`${text}\n${name} (YTC)`);
+    $('#vi-save', pg).onclick = async () => {
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); const fname = `soz-${name.replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, '-')}.jpg`;
+      if (CAP.downloads) { try { const r = await CAP.downloads.save({ filename: fname, data: blob }); if (!r || r.status !== 'sheet') toast('Kaydedildi'); return; } catch (e) { } }
+      // fallback: show the image so it can be long-pressed and saved
+      const url = URL.createObjectURL(blob);
+      openSheet(`<p class="small" style="margin:0 0 10px">Görsele parmağını basılı tut ve "Fotoğraflar'a Kaydet"i seç.</p><img src="${url}" alt="${esc(name)}" style="width:100%;border-radius:16px">`);
+    };
+  });
+}
+/* group reading */
+function groupCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...Array(6)].map(() => A[Math.floor(Math.random() * A.length)]).join(''); }
+let groupUnsubs = [];
+async function updateGroupProgress(planId, n) {
+  if (!CAP.db || !CAP.uid) return;
+  for (const code of S.groups) { try { const ref = CAP.db.doc(`groups/${code}`); const s = await ref.get(); if (s.exists && s.data().plan === planId) await ref.update({ members: { [CAP.uid]: { n, ts: Date.now() } } }); } catch (e) { } }
+}
+function openGroups() {
+  const can = !!(CAP.db && CAP.uid);
+  let view = 'list';
+  const body = (groups = {}) => {
+    if (!can && (NATIVE || !window.claude)) return `<div style="padding:20px"><p class="prose" style="margin:0 0 12px">Birlikte okuma, aynı okuma planını arkadaşlarınla takip etmeni sağlayacak.</p><p class="small" style="margin:0">Bu özellik bir sonraki sürümde geliyor. Şimdilik bir okuma planı seçip arkadaşlarınla aynı gün başlayabilirsiniz.</p></div>`;
+    if (!can) return `<div style="padding:20px"><p class="prose" style="margin:0 0 12px">Birlikte okuma, aynı okuma planını arkadaşlarınla takip etmeni sağlar: kim kaçıncı günde, herkes görür.</p><p class="small" style="margin:0">Bu özellik için uygulamayı Claude hesabınla açman ve arkadaşlarınla "Katkıda bulunabilir" izniyle paylaşman gerekiyor. Şu an bu görünümde ortak veri alanına ulaşılamıyor.</p></div>`;
+    if (view === 'new') return `<div style="padding:16px 20px 0"><label class="small" for="g-name">Grup adı</label><input id="g-name" class="field" style="margin:6px 0 12px" placeholder="Örn. Pazar grubu" maxlength="40">
+      <div class="small" style="margin-bottom:6px">Plan</div>${DB.content.plans.map((p, i) => `<label class="row" style="cursor:pointer"><input type="radio" name="gp" value="${p.id}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--gold);width:20px;height:20px"><span class="grow"><span>${esc(p.title)}</span><span class="small">${p.days.length} gün</span></span></label>`).join('')}
+      <button class="pill block" id="g-create" style="margin-top:14px">Grubu kur</button></div>`;
+    if (view === 'join') return `<div style="padding:16px 20px 0"><label class="small" for="g-code">Arkadaşının verdiği 6 haneli kod</label><input id="g-code" class="field" style="margin:6px 0 12px;text-transform:uppercase;letter-spacing:3px;font-size:20px" maxlength="6" autocapitalize="characters"><button class="pill block" id="g-join">Katıl</button><p class="small" id="g-err" style="color:var(--danger)"></p></div>`;
+    const ids = S.groups;
+    return `<div style="padding:16px 20px 0"><div style="display:flex;gap:10px"><button class="pill" style="flex:1" id="g-new">Grup kur</button><button class="pill ghost" style="flex:1" id="g-joinv">Koda katıl</button></div>
+      ${ids.length ? ids.map(code => { const g = groups[code]; if (!g) return `<div class="row"><span class="grow"><span>${code}</span><span class="small">Yükleniyor…</span></span></div>`; const p = DB.content.plans.find(x => x.id === g.plan); const mem = Object.entries(g.members || {}).sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
+        return `<div style="margin-top:18px;padding:16px;border-radius:20px;background:var(--surface)"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="serif" style="font-size:21px;font-weight:500">${esc(g.name || 'Grup')}</b><span class="small">Kod: <b style="letter-spacing:1px;color:var(--ink)">${esc(code)}</b></span></div><div class="small" style="margin-bottom:8px">${esc(p ? p.title : '')}</div>
+          ${mem.map(([uid, m]) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span data-uid="${esc(uid)}" style="flex:1;font-size:15px">${uid === CAP.uid ? 'Sen' : 'Biri'}</span><span class="small">${m.n || 0}/${p ? p.days.length : '?'}</span><span class="progress" style="width:90px"><i style="width:${p ? Math.round((m.n || 0) / p.days.length * 100) : 0}%"></i></span></div>`).join('')}
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="pill ghost" data-copy="${esc(code)}" style="flex:1;background:var(--bg)">Kodu kopyala</button><button class="pill ghost" data-open="${esc(g.plan)}" style="flex:1;background:var(--bg)">Plana git</button></div></div>`; }).join('') : '<p class="empty">Henüz bir grubun yok. Bir grup kur ve kodu arkadaşlarına gönder.</p>'}</div>`;
+  };
+  const groups = {};
+  const pg = pushPage('Birlikte okuma', body(), bind);
+  const unsub = () => { groupUnsubs.forEach(u => { try { u(); } catch (e) { } }); groupUnsubs = []; };
+  const subscribe = () => { unsub(); if (!can) return; S.groups.forEach(code => { try { groupUnsubs.push(CAP.db.doc(`groups/${code}`).onSnapshot(s => { if (s.exists) { groups[code] = s.data(); if (view === 'list') { pg.refresh(body(groups)); nameMembers(); } } }, () => { })); } catch (e) { } }); };
+  async function nameMembers() { if (!CAP.user || !CAP.user.profiles) return; const ids = [...new Set($$('[data-uid]', pg).map(e => e.dataset.uid))].filter(u => u !== CAP.uid); if (!ids.length) return; try { const ps = await CAP.user.profiles(ids); $$('[data-uid]', pg).forEach(e => { const u = e.dataset.uid; if (u !== CAP.uid) e.textContent = (ps[u] && ps[u].name) || 'Bir arkadaş'; }); } catch (e) { } }
+  subscribe();
+  const back = pg.querySelector('[data-back]'); const old = back.onclick; back.onclick = () => { unsub(); old(); };
+  function bind(p) {
+    const n = $('#g-new', p); if (n) n.onclick = () => { view = 'new'; p.refresh(body(groups)); };
+    const jv = $('#g-joinv', p); if (jv) jv.onclick = () => { view = 'join'; p.refresh(body(groups)); };
+    const cr = $('#g-create', p); if (cr) cr.onclick = async () => { const code = groupCode(); const plan = ($('input[name=gp]:checked', p) || {}).value; const name = $('#g-name', p).value.trim() || 'Okuma grubu'; if (!S.plans[plan]) S.plans[plan] = { start: dayKey(), done: [] }; try { await CAP.db.doc(`groups/${code}`).set({ name, plan, created: Date.now(), members: { [CAP.uid]: { n: S.plans[plan].done.length, ts: Date.now() } } }); S.groups.push(code); save(); view = 'list'; subscribe(); p.refresh(body(groups)); toast('Grup kuruldu, kodu paylaş'); } catch (e) { toast('Grup kurulamadı: yazma iznin yok'); } };
+    const jn = $('#g-join', p); if (jn) jn.onclick = async () => { const code = $('#g-code', p).value.trim().toUpperCase(); if (code.length !== 6) { $('#g-err', p).textContent = 'Kod 6 karakter olmalı.'; return; } try { const ref = CAP.db.doc(`groups/${code}`); const s = await ref.get(); if (!s.exists) { $('#g-err', p).textContent = 'Bu kodla bir grup bulunamadı.'; return; } const g = s.data(); if (!S.plans[g.plan]) S.plans[g.plan] = { start: dayKey(), done: [] }; await ref.update({ members: { [CAP.uid]: { n: S.plans[g.plan].done.length, ts: Date.now() } } }); if (!S.groups.includes(code)) S.groups.push(code); save(); view = 'list'; subscribe(); p.refresh(body(groups)); toast('Gruba katıldın'); } catch (e) { $('#g-err', p).textContent = 'Katılınamadı. Bağlantıyı sana paylaşan kişiden "Katkıda bulunabilir" izni iste.'; } };
+    $$('[data-copy]', p).forEach(b => b.onclick = () => copyText(b.dataset.copy));
+    $$('[data-open]', p).forEach(b => b.onclick = () => openPlan(b.dataset.open));
+  }
+}
+/* about */
+function openAbout() {
+  const art = [['Işığın Yaratılışı, Avraham, Moşe', 'Gustave Doré, 1866'], ['Kral David arp çalarken', 'Gerard van Honthorst, 1622'], ['Çobanların tapınması', 'Gerard van Honthorst, 1622'], ["Daniel'in krala cevabı", 'Briton Rivière, 1890'], ['Dağdaki Vaaz, Son Akşam Yemeği, Diriliş', 'Carl Bloch, 1870\'ler'], ['Pentekost', 'El Greco, yaklaşık 1600'], ['Aziz Pavlus', 'Peter Paul Rubens, yaklaşık 1611'], ['Müsrif Oğlun Dönüşü', 'Rembrandt, yaklaşık 1668'], ['İyi Çoban', 'Bernhard Plockhorst, 1878'], ['Dua eden Meryem', 'Sassoferrato, 1640-50'], ['Pantokrator ikonası', 'Sina, Azize Katerina Manastırı, 6. yüzyıl']];
+  pushPage('Hakkında', `<div style="padding:18px 20px 0"><h1 class="serif" style="font:500 34px/40px var(--serif);margin:0">Söz</h1><p class="prose" style="margin:6px 0 16px;color:var(--ink2)">Kutsal Kitap'ı okumak, tanımak ve her gün ona dönmek için.</p>
+    <h2 class="sec" style="font-size:20px">Çeviri</h2><p class="small" style="line-height:1.6">${esc(DB.bible.meta.title)}. ${esc(DB.bible.meta.copyright)}. Lisans: Creative Commons Attribution-NoDerivatives 4.0. Metin değiştirilmeden kullanılmıştır. Kaynak: ebible.org/details.php?id=turytc</p>
+    <h2 class="sec" style="font-size:20px;margin-top:14px">Görseller</h2><p class="small" style="margin:0 0 6px">Tümü kamu malıdır (Wikimedia Commons).</p>${art.map(([a, b]) => `<div class="row" style="min-height:44px"><span class="grow"><span style="font-size:15px">${esc(a)}</span><span class="small">${esc(b)}</span></span></div>`).join('')}
+    <h2 class="sec" style="font-size:20px;margin-top:14px">İçerik</h2><p class="small" style="line-height:1.6">Hikâye özetleri, kişi tanıtımları, düşünceler, soru-cevaplar ve quiz soruları uygulama için yazılmıştır ve yayından önce bir din görevlisi tarafından gözden geçirilmelidir.</p>
+    ${NAT.cfg.privacyUrl ? `<button class="small gold tap" id="ab-priv" style="margin-top:14px;min-height:44px;font-weight:600">Gizlilik politikası</button><br>` : ''}
+    <button class="small tap" id="ab-reset" style="margin-top:18px;min-height:44px;color:var(--danger)">Tüm verilerimi sil</button></div>`, p => {
+    const pv = $('#ab-priv', p); if (pv) pv.onclick = () => openURL(NAT.cfg.privacyUrl);
+    let armed = false; $('#ab-reset', p).onclick = e => { if (!armed) { armed = true; e.target.textContent = 'Emin misin? Silmek için tekrar dokun'; return; } S = DEFAULT(); save(); location.reload(); };
+  });
+}
+
+/* ---------- deep study: word studies, verse notes, guides ---------- */
+const STUDY = { words: [], notes: {}, guides: [], byId: {}, rx: {} };
+function initStudy(data) {
+  STUDY.words = data.words; STUDY.notes = data.notes; STUDY.guides = data.guides;
+  data.words.forEach(w => { STUDY.byId[w.id] = w; try { STUDY.rx[w.id] = new RegExp(w.m, 'u'); } catch (e) { } });
+}
+function wordsForVerse(b, c, v, text) {
+  const t = DB.byId[b].t; const ref = `${b} ${c}:${v}`; const out = [];
+  const pinned = (STUDY.notes[ref] || {}).words || [];
+  pinned.forEach(id => STUDY.byId[id] && out.push(STUDY.byId[id]));
+  for (const w of STUDY.words) {
+    if (out.includes(w)) continue;
+    if (w.t !== t && !w.both) continue;
+    if (w.only && !w.only.includes(ref)) continue;
+    const rx = STUDY.rx[w.id]; if (rx && rx.test(plain(text))) out.push(w);
+  }
+  return out.slice(0, 4);
+}
+function wordCard(w, open) {
+  return `<details class="qa" ${open ? 'open' : ''}><summary><span style="flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="serif" style="font-size:26px;font-weight:400;color:var(--goldtext)" lang="${w.lang === 'Grekçe' ? 'grc' : (w.lang === 'Aramice' ? 'arc' : 'he')}" dir="auto">${esc(w.orig)}</span><span><b style="font-weight:600">${esc(w.tr)}</b> <span class="small">${esc(w.tl)}, ${esc(w.lang)}</span></span></span>${ICON.chev}</summary>
+    <p class="small" style="margin:0 0 6px;font-weight:600;color:var(--ink)">Anlamı: ${esc(w.mean)}</p><p class="prose" style="margin:0 0 4px;font-size:17px">${esc(w.text)}</p>
+    ${w.refs.map(r => `<button class="small gold tap" data-goto="${esc(r.ref)}" style="font-weight:600;min-height:36px;margin-right:12px">${esc(r.name)} ›</button>`).join('')}</details>`;
+}
+function openStudy(b, c, v) {
+  const text = plain(verseText(b, c, v)); const ref = `${b} ${c}:${v}`; const name = `${bookName(b)} ${c}:${v}`;
+  const note = STUDY.notes[ref]; const ws = wordsForVerse(b, c, v, text); const fns = (DB.notes && DB.notes[vkey(b, c, v)]) || [];
+  openSheet(`<div class="small gold" style="font-weight:600">Derin çalışma, ${esc(name)}</div>
+    <p class="serif" style="font-size:21px;line-height:29px;margin:6px 0 14px;white-space:pre-line">${esc(text)}</p>
+    ${note ? `<h3 class="serif" style="font:500 20px var(--serif);margin:0 0 4px">Açıklama</h3><p class="prose" style="margin:0 0 14px;font-size:17px">${esc(note.text)}</p>` : ''}
+    ${fns.length ? `<h3 class="serif" style="font:500 20px var(--serif);margin:0 0 4px">Çevirmenin notu</h3>${fns.map(f => `<p class="prose" style="margin:0 0 10px;font-size:17px">${esc(f)}</p>`).join('')}` : ''}
+    <h3 class="serif" style="font:500 20px var(--serif);margin:6px 0 0">Anahtar kelimeler</h3>
+    ${ws.length ? ws.map((w, i) => wordCard(w, i === 0)).join('') + `<p class="small" style="margin:10px 0 0">Kelimeler, bu ayetteki Türkçe karşılıklarına göre eşleştirildi. Bazı Türkçe kelimeler asıl dilde birden fazla kelimeyi karşılayabilir.</p>` : `<p class="small" style="margin:6px 0 0">Bu ayet için kayıtlı anahtar kelime yok. Kelime sözlüğüne Keşfet sekmesinden ulaşabilirsin.</p>`}`, sh => { $$('[data-goto]', sh).forEach(x => x.onclick = () => { const r = parseRef(x.dataset.goto); closeSheet(); openReader(r.b, r.c, r.v1); }); });
+}
+function dailyWord() { const L = STUDY.words; return L[((dayIndex() * 7) % L.length + L.length) % L.length]; }
+function openWords() {
+  const body = (q = '') => { const n = lower(q.trim()); const L = STUDY.words.filter(w => !n || lower(w.tr + ' ' + w.tl + ' ' + w.mean).includes(n));
+    return `<div style="padding:12px 20px 0"><p class="prose" style="margin:0 0 10px;color:var(--ink2)">Kutsal Kitap İbranice, Aramice ve Grekçe yazıldı. Bu kelimeler, Türkçede tek bir sözcükle anlatılamayan zengin anlamları açar.</p>
+    <input id="wq" class="field" placeholder="Kelime ara: sevgi, umut, esenlik…" value="${esc(q)}" aria-label="Kelime ara" style="margin-bottom:6px">
+    <div id="wl">${L.map(w => wordCard(w, false)).join('') || '<p class="empty">Bulunamadı.</p>'}</div>
+    <p class="small" style="margin:14px 0 0">${STUDY.words.length} kelime. Eski Antlaşma'da İbranice, Yeni Antlaşma'da Grekçe asıllar gösterilir.</p></div>`; };
+  const p = pushPage('Kelime sözlüğü', body(), bind);
+  function bind(pg) {
+    bindGoto(pg); const inp = $('#wq', pg);
+    inp.oninput = () => { const L = STUDY.words.filter(w => !inp.value.trim() || lower(w.tr + ' ' + w.tl + ' ' + w.mean).includes(lower(inp.value.trim()))); $('#wl', pg).innerHTML = L.map(w => wordCard(w, false)).join('') || '<p class="empty">Bulunamadı.</p>'; bindGoto(pg); };
+  }
+}
+function openGuides() {
+  pushPage('Çalışma rehberleri', `<div class="list" style="padding-top:8px">${STUDY.guides.map(g => { const st = (S.guides || {})[g.id]; return `<button class="row tap" data-g="${g.id}" style="padding:12px 0"><img src="${IMG(g.img)}" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none"><span class="grow"><span style="font-weight:600">${esc(g.title)}</span><span class="small">${st ? `${st.length}/${g.days.length} gün` : esc(g.desc)}</span></span>${ICON.chev}</button>`; }).join('')}</div>`,
+    p => $$('[data-g]', p).forEach(b => b.onclick = () => openGuide(b.dataset.g)));
+}
+function openGuide(id) {
+  const g = STUDY.guides.find(x => x.id === id); if (!S.guides) S.guides = {};
+  const body = () => { const done = S.guides[id] || []; return `<img class="pic" src="${IMG(g.img)}" alt="" style="height:200px"><div style="padding:18px 20px 0">
+    <h1 class="serif" style="font:500 30px/35px var(--serif);margin:0 0 6px">${esc(g.title)}</h1><p class="prose" style="margin:0 0 12px;color:var(--ink2)">${esc(g.desc)}</p>
+    <div class="progress" style="margin-bottom:6px"><i style="width:${Math.round(done.length / g.days.length * 100)}%"></i></div><div class="small" style="margin-bottom:8px">${done.length} / ${g.days.length} gün</div>
+    ${g.days.map((d, i) => `<button class="row tap" data-d="${i}"><span class="check ${done.includes(i) ? 'done' : ''}">${done.includes(i) ? ICON.tick : ''}</span><span class="grow"><span style="${done.includes(i) ? 'color:var(--ink3)' : 'font-weight:500'}">${i + 1}. ${esc(d.title)}</span><span class="small">${esc(d.name)}</span></span>${ICON.chev}</button>`).join('')}</div>`; };
+  const pg = pushPage(g.title, body(), bind);
+  function bind(p) { $$('[data-d]', p).forEach(b => b.onclick = () => openGuideDay(id, +b.dataset.d, () => p.refresh(body()))); }
+}
+function passageHTML(ref) {
+  const r = parseRef(ref); const vs = chapterVerses(r.b, r.c).filter(x => x.hi >= r.v1 && x.lo <= r.v2 && x.t);
+  return vs.map(x => `<span class="v"><sup>${x.n}</sup>${esc(plain(x.t))}</span> `).join('');
+}
+function openGuideDay(id, i, after) {
+  const g = STUDY.guides.find(x => x.id === id); const d = g.days[i]; const r = parseRef(d.ref);
+  const txt = refText(d.ref); const ws = wordsForVerse(r.b, r.c, r.v1, txt).slice(0, 2);
+  const done = () => (S.guides[id] || []).includes(i);
+  const body = () => `<div style="padding:16px 20px 0"><div class="small gold" style="font-weight:600">${esc(g.title)}, ${i + 1}. gün</div>
+    <h1 class="serif" style="font:500 30px/35px var(--serif);margin:4px 0 12px">${esc(d.title)}</h1>
+    <div class="small" style="font-weight:600;margin-bottom:4px">${esc(d.name)}</div>
+    <div class="reader${['PSA', 'PRO', 'JOB'].includes(r.b) ? ' poem' : ''}" style="padding:0;font-size:19px">${passageHTML(d.ref)}</div>
+    <h3 class="serif" style="font:500 20px var(--serif);margin:18px 0 4px">Düşün</h3><p class="prose" style="margin:0 0 12px">${esc(d.thought)}</p>
+    <div style="padding:14px 16px;border-radius:16px;background:var(--surface);margin-bottom:12px"><div class="small gold" style="font-weight:600;margin-bottom:2px">Kendine sor</div><p class="prose" style="margin:0;font-style:italic">${esc(d.q)}</p></div>
+    ${ws.length ? `<h3 class="serif" style="font:500 20px var(--serif);margin:6px 0 0">Anahtar kelime</h3>${ws.map(w => wordCard(w, false)).join('')}` : ''}
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="pill" id="gd-done">${done() ? 'Tamamlandı ✓' : 'Bugünü tamamladım'}</button><button class="pill ghost" id="gd-read">Bölümde oku</button><button class="pill ghost" id="gd-note">Not yaz</button></div></div>`;
+  const pg = pushPage(`${i + 1}. gün`, body(), bind);
+  function bind(p) {
+    bindGoto(p);
+    $('#gd-done', p).onclick = () => { if (!S.guides[id]) S.guides[id] = []; if (!done()) { S.guides[id].push(i); addXP(10); save(); after && after(); if (S.guides[id].length === g.days.length) setTimeout(() => toast('Rehberi tamamladın!'), 900); } p.refresh(body()); };
+    $('#gd-read', p).onclick = () => openReader(r.b, r.c, r.v1);
+    $('#gd-note', p).onclick = () => openNote(vkey(r.b, r.c, r.v1), `${bookName(r.b)} ${r.c}:${r.v1}`, plain(verseText(r.b, r.c, r.v1)));
+  }
+}
+
+/* ---------- PDF journal ---------- */
+function pdfFromJpegs(pages) { // pages: [{bytes:Uint8Array, w, h}] -> Blob (A5)
+  const enc = new TextEncoder(); const parts = []; let len = 0; const offs = [];
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const PW = 419.53, PH = 595.28; const n = pages.length;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'.replace(/\xE2\xE3\xCF\xD3/, 'SOZ1'));
+  const obj = (id, body) => { offs[id] = len; push(`${id} 0 obj\n`); if (Array.isArray(body)) body.forEach(push); else push(body); push('\nendobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+  pages.forEach((p, i) => {
+    const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+    obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+    const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im${i} Do Q`;
+    obj(cid, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    obj(iid, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`, p.bytes, '\nendstream']);
+  });
+  const xref = len; const total = 3 + n * 3;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`; for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x); push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function buildJournal(opts) {
+  try { await Promise.all([document.fonts.load('400 34px Newsreader'), document.fonts.load('italic 400 34px Newsreader'), document.fonts.load('600 24px Inter')]); } catch (e) { }
+  const W = 1240, H = 1754, M = 120; const pages = []; let cv, ctx, y;
+  const GOLD = '#B88A2A', INK = '#16161A', GREY = '#6B6A66';
+  const newPage = () => { if (cv) pages.push(cv); cv = document.createElement('canvas'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); y = M + 40; ctx.textBaseline = 'top';
+    if (pages.length) { ctx.font = '500 22px Inter, sans-serif'; ctx.fillStyle = GREY; ctx.textAlign = 'left'; ctx.fillText('Söz Günlüğüm', M, 60); ctx.textAlign = 'right'; ctx.fillText(String(pages.length + 1), W - M, 60); ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(184,138,42,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(M, 100); ctx.lineTo(W - M, 100); ctx.stroke(); } };
+  const ensure = h => { if (y + h > H - M) newPage(); };
+  const para = (t, font, color, lh, gap = 0) => { ctx.font = font; ctx.fillStyle = color; for (const line of wrapLines(ctx, t, W - 2 * M)) { ensure(lh); ctx.fillText(line, M, y); y += lh; } y += gap; };
+  const heading = t => { ensure(160); y += 30; ctx.font = '500 58px Newsreader, Georgia, serif'; ctx.fillStyle = INK; ctx.fillText(t, M, y); y += 78; ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(M + 90, y); ctx.stroke(); y += 34; };
+  const fmtD = k => { const [a, b, c] = k.split('-'); return `${+c} ${MONTHS[+b - 1]} ${a}`; };
+  // cover
+  newPage();
+  const cx = W / 2; ctx.save(); ctx.strokeStyle = GOLD; ctx.lineCap = 'round'; ctx.lineWidth = 12; ctx.shadowColor = 'rgba(240,190,80,.8)'; ctx.shadowBlur = 40;
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo(cx, 360); ctx.lineTo(cx, 620); ctx.moveTo(cx - 85, 450); ctx.lineTo(cx + 85, 450); ctx.stroke(); } ctx.restore();
+  ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = '500 96px Newsreader, Georgia, serif'; ctx.fillText('Söz Günlüğüm', cx, 720);
+  const days = Object.keys(S.days).filter(k => S.days[k].visit).sort();
+  ctx.font = '400 34px Newsreader, Georgia, serif'; ctx.fillStyle = GREY; ctx.fillText(days.length ? `${fmtD(days[0])} - ${fmtD(dayKey())}` : fmtD(dayKey()), cx, 840);
+  ctx.font = '500 28px Inter, sans-serif'; ctx.fillText(`${S.prayers.length} dua  ·  ${Object.keys(S.notes).length} not  ·  ${S.saved.length} kayıtlı ayet  ·  ${Object.keys(S.read).length} bölüm`.replace(/  ·  /g, ',  '), cx, 900);
+  ctx.font = 'italic 400 34px Newsreader, Georgia, serif'; ctx.fillStyle = GOLD; for (const [i, l] of wrapLines(ctx, plain(refText('PSA 119:105')).replace(/\n/g, ' '), 820).entries()) ctx.fillText(l, cx, 1300 + i * 46);
+  ctx.font = '500 26px Inter, sans-serif'; ctx.fillText('Mezmurlar 119:105', cx, 1410); ctx.textAlign = 'left';
+  newPage(); y = M;
+  if (opts.prayers && S.prayers.length) {
+    heading('Dualarım');
+    for (const p of S.prayers.slice().reverse()) { ensure(120); para(fmtD(p.date) + (p.answered ? `   Cevaplandı: ${fmtD(p.answered)}` : ''), '600 24px Inter, sans-serif', p.answered ? GOLD : GREY, 34, 4); para(p.text, '400 36px Newsreader, Georgia, serif', INK, 50, 34); }
+  }
+  if (opts.notes && Object.keys(S.notes).length) {
+    heading('Notlarım');
+    for (const [k, t] of Object.entries(S.notes)) { const [b, c, v] = k.split('.'); ensure(160); para(`${bookName(b)} ${c}:${v}`, '600 24px Inter, sans-serif', GOLD, 34, 4); para(plain(verseText(b, +c, +v)).replace(/\n/g, ' '), 'italic 400 32px Newsreader, Georgia, serif', GREY, 44, 10); para(t, '400 36px Newsreader, Georgia, serif', INK, 50, 36); }
+  }
+  if (opts.saved && S.saved.length) {
+    heading('Kaydettiğim ayetler');
+    for (const r of S.saved) { ensure(120); para(refText(r).replace(/\n/g, ' '), '400 36px Newsreader, Georgia, serif', INK, 50, 4); para(refName(r), '600 24px Inter, sans-serif', GOLD, 34, 30); }
+  }
+  if (opts.hl && Object.keys(S.hl).length) {
+    heading('Vurguladığım ayetler');
+    for (const k of Object.keys(S.hl)) { const [b, c, v] = k.split('.'); ensure(120); para(plain(verseText(b, +c, +v)).replace(/\n/g, ' '), '400 36px Newsreader, Georgia, serif', INK, 50, 4); para(`${bookName(b)} ${c}:${v}`, '600 24px Inter, sans-serif', GOLD, 34, 30); }
+  }
+  if (y > M + 60) pages.push(cv); else if (!pages.length) pages.push(cv);
+  ctx.font = '500 22px Inter, sans-serif';
+  const jpegs = [];
+  for (const p of pages) { const blob = await new Promise(r => p.toBlob(r, 'image/jpeg', 0.86)); jpegs.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: W, h: H }); }
+  return { pdf: pdfFromJpegs(jpegs), pages };
+}
+function openExport() {
+  const o = { prayers: true, notes: true, saved: true, hl: true };
+  const counts = { prayers: S.prayers.length, notes: Object.keys(S.notes).length, saved: S.saved.length, hl: Object.keys(S.hl).length };
+  const labels = { prayers: 'Dualarım', notes: 'Notlarım', saved: 'Kaydettiğim ayetler', hl: 'Vurguladığım ayetler' };
+  const body = () => `<div style="padding:16px 20px 0"><p class="prose" style="margin:0 0 12px;color:var(--ink2)">Dualarını, notlarını ve ayetlerini, kapağında altın haç olan şık bir PDF günlük olarak indir. Yazdırabilir ya da saklayabilirsin.</p>
+    ${Object.keys(o).map(k => `<button class="row tap" data-k="${k}"><span class="grow"><span style="font-weight:600">${labels[k]}</span><span class="small">${counts[k]} kayıt</span></span><span class="switch ${o[k] ? 'on' : ''}"></span></button>`).join('')}
+    <button class="pill block" id="ex-go" style="margin-top:16px">PDF günlüğü oluştur</button><p class="small" id="ex-st" style="margin:10px 0 0;text-align:center"></p></div>`;
+  pushPage('PDF günlük', body(), function bind(p) {
+    $$('[data-k]', p).forEach(b => b.onclick = () => { o[b.dataset.k] = !o[b.dataset.k]; p.refresh(body()); });
+    $('#ex-go', p).onclick = async () => {
+      if (!Object.keys(o).some(k => o[k] && counts[k])) { toast('Seçili bölümlerde henüz kayıt yok'); return; }
+      const st = $('#ex-st', p); st.textContent = 'Hazırlanıyor…'; const btn = $('#ex-go', p); btn.disabled = true; btn.style.opacity = .6;
+      try {
+        const { pdf, pages } = await buildJournal(o); const fname = `Soz-Gunlugum-${dayKey()}.pdf`;
+        st.textContent = `${pages.length} sayfa hazır.`;
+        if (CAP.downloads) { try { const r = await CAP.downloads.save({ filename: fname, data: pdf }); if (!r || r.status !== 'sheet') toast('Günlüğün kaydedildi'); btn.disabled = false; btn.style.opacity = 1; return; } catch (e) { if (e && e.code === 'declined') { st.textContent = 'İndirme iptal edildi.'; btn.disabled = false; btn.style.opacity = 1; return; } } }
+        // fallback: show the pages as images
+        const urls = await Promise.all(pages.map(c => new Promise(r => c.toBlob(b => r(URL.createObjectURL(b)), 'image/jpeg', 0.86))));
+        openSheet(`<p class="small" style="margin:0 0 10px">Bu görünümde dosya indirilemiyor. Sayfaları görsel olarak kaydedebilirsin: görsele basılı tut ve "Fotoğraflar'a Kaydet"i seç.</p>${urls.map(u => `<img src="${u}" alt="Günlük sayfası" style="width:100%;border-radius:10px;margin-bottom:10px;box-shadow:var(--shadow)">`).join('')}`);
+      } catch (e) { console.error('journal', e && (e.stack || e.message || e)); st.textContent = 'Günlük oluşturulamadı.'; }
+      btn.disabled = false; btn.style.opacity = 1;
+    };
+  });
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  loadLocal(); applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  $('#tabbar').innerHTML = [['bugun', 'Bugün'], ['oku', 'Oku'], ['kesfet', 'Keşfet'], ['oyna', 'Oyna']].map(([id, l]) => `<button data-tab="${id}" role="tab" aria-selected="false">${tabIcons[id]}${l}</button>`).join('');
+  $$('#tabbar button').forEach(b => b.onclick = () => { if (b.dataset.tab === TAB && !stack.length) { $('#tab-' + TAB).scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; } setTab(b.dataset.tab); });
+  try {
+    const [bible, content, study] = await Promise.all([loadJSON('bible.json'), loadJSON('content.json'), loadJSON('study.json').catch(() => ({ words: [], notes: {}, guides: [] }))]);
+    initStudy(study); if (!S.guides) S.guides = {};
+    DB.bible = bible; DB.books = bible.books; bible.books.forEach(b => DB.byId[b.id] = b); DB.content = content;
+  } catch (e) { $('#loading').innerHTML = '<p class="empty">Kutsal Kitap yüklenemedi. Sayfayı yenilemeyi dene.</p>'; return; }
+  $('#loading').style.transition = 'opacity 300ms ease'; $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 320);
+  if (S.prefs.pin) showLock();
+  if (!S.onboarded) { setTab('bugun'); showOnboarding(); } else { markVisit(); checkBadges(); setTab('bugun'); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.prefs.pin && S.prefs.autolock) showLock(); } else if (S.onboarded) { const before = today().visit; markVisit(); if (!before) refreshTab(TAB); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (stack.length) popPage(); else hideActions(); } });
+  $('#app').addEventListener('click', e => { if (SEL && !e.target.closest('.v') && !e.target.closest('#actions')) hideActions(); });
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { }; } catch (e) { }
+  initCaps();
+}
+boot();
+
+}
+</script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
