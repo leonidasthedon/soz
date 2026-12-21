@@ -196,6 +196,42 @@ details.qa .chev{transition:transform 200ms var(--ease)}
 .switch.on::after{transform:translateX(20px)}
 .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:var(--bg);z-index:120}
 .empty{padding:30px 10px;text-align:center;color:var(--ink2)}
+/* ---------- desktop: wide screens with a mouse ---------- */
+@media (min-width:960px) and (hover:hover) and (pointer:fine){
+  :root{--side:248px;--col:780px}
+  #app{max-width:none}
+  .screen{left:var(--side);padding-bottom:48px;padding-left:max(0px,calc((100% - var(--side) - var(--col))/2));padding-right:max(0px,calc((100% - var(--side) - var(--col))/2))}
+  .hero{height:380px}
+  .tabbar{left:0;right:auto;top:0;bottom:0;width:var(--side);height:auto;border-radius:0;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;padding:28px 16px;box-shadow:none;border:0;border-right:.5px solid var(--line);background:var(--bg)}
+  .tabbar::before{content:"Söz";font:500 34px/40px var(--serif);color:var(--ink);padding:0 14px 26px;letter-spacing:-.4px}
+  .tabbar button{flex-direction:row;width:100%;height:48px;justify-content:flex-start;gap:14px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:500;color:var(--ink2)}
+  .tabbar button:hover{background:var(--surface)}
+  .tabbar button.on{background:var(--goldsoft);color:var(--goldtext);font-weight:600}
+  .layer{left:var(--side)}
+  .page{padding-left:max(0px,calc((100% - var(--col))/2));padding-right:max(0px,calc((100% - var(--col))/2));transition:transform 300ms var(--drawer),opacity 220ms ease;transform:translateX(40px);opacity:0}
+  .page.in{transform:none;opacity:1}
+  .page.under{transform:none;opacity:0}
+  .pagebar{height:72px;padding:14px 8px 4px;border-radius:0 0 18px 18px}
+  .pagebar .cross{display:none}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(580px,calc(100% - 64px));max-height:84%;border-radius:24px;padding:24px 28px 28px;transform:translate(-50%,-46%) scale(.98);opacity:0;transition:transform 260ms var(--ease),opacity 200ms ease;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+  .sheet.in{transform:translate(-50%,-50%);opacity:1}
+  .grab{display:none}
+  .actionbar{left:calc(var(--side) + max(16px,(100% - var(--side) - var(--col))/2));right:max(16px,calc((100% - var(--side) - var(--col))/2));bottom:28px;justify-content:center}
+  .toast{left:calc(50% + var(--side)/2);bottom:36px}
+  .reader{padding:8px 48px 0}
+  .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .bookgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rail{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
+  .rail>.story{width:calc((100% - 24px)/3)}
+  .pic{height:320px;border-radius:0 0 20px 20px}
+  button:hover:not(:disabled),.tap:hover{opacity:.82}
+  .tabbar button:hover,.v:hover{opacity:1}
+  .v:hover{background:var(--surface)}
+  .row:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+  .kbd-hint{display:block}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:5px;border:2px solid var(--bg)}
+}
+.kbd-hint{display:none}
 @media (prefers-reduced-motion:reduce){.cross.anim,.cross.anim path,.rise,.hero img,.shake{animation:none}.page,.sheet,.actionbar,.toast{transition:opacity 200ms ease}button:active,.tap:active{transform:none}}
 
 </style>
@@ -242,7 +278,13 @@ function loadJSON(url) {
 
 /* ---------- home-screen web app: save files through the iOS share sheet ---------- */
 function initWebShare() {
-  if (!navigator.canShare) return;
+  const plain = { save: async ({ filename, data }) => {
+    const blob = data instanceof Blob ? data : new Blob([data], { type: /\.pdf$/i.test(filename) ? 'application/pdf' : 'image/jpeg' });
+    const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    return { status: 'saved' };
+  } };
+  const touch = matchMedia('(pointer:coarse)').matches;
+  if (!navigator.canShare || !touch) { CAP.downloads = plain; return; }
   CAP.downloads = { save: async ({ filename, data }) => {
     const type = /\.pdf$/i.test(filename) ? 'application/pdf' : 'image/jpeg';
     const file = new File([data], filename, { type });
@@ -1447,7 +1489,12 @@ async function boot() {
   if (S.prefs.pin) showLock();
   if (!S.onboarded) { setTab('bugun'); showOnboarding(); } else { markVisit(); checkBadges(); setTab('bugun'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.prefs.pin && S.prefs.autolock) showLock(); } else if (S.onboarded) { const before = today().visit; markVisit(); if (!before) refreshTab(TAB); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (stack.length) popPage(); else hideActions(); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (stack.length) popPage(); else hideActions(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && TAB === 'oku' && !stack.length) { const b = $(e.key === 'ArrowLeft' ? '#rd-prev' : '#rd-next'); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+    if (!stack.length && /^[1-4]$/.test(e.key) && !document.querySelector('.lock')) { const t = ['bugun', 'oku', 'kesfet', 'oyna'][+e.key - 1]; if (t !== TAB) setTab(t); }
+  });
   $('#app').addEventListener('click', e => { if (SEL && !e.target.closest('.v') && !e.target.closest('#actions')) hideActions(); });
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { }; } catch (e) { }
   initCaps();

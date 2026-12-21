@@ -33,6 +33,15 @@ Bu adımı sen ve yakınlarının her biri kendi telefonunda yapar:
 
 Bağlantıyı yakınlarına WhatsApp'tan göndermen yeterli.
 
+## 5. Bilgisayarda kullan
+
+Aynı adres bilgisayarda da çalışır; ayrı bir site kurmana gerek yok. Geniş ekranda Söz kendiliğinden masaüstü düzenine geçer: solda menü, ortada okunaklı bir sütun, pencere ortasında açılan kutular.
+
+- **Uygulama gibi kurmak:** Chrome veya Edge'de adresi aç, adres çubuğunun sağındaki **Yükle** simgesine (ekranlı ok) bas. Mac'te Safari'de **Dosya → Dock'a Ekle**. Söz kendi penceresinde, kendi simgesiyle açılır.
+- **Klavye:** 1–4 sekmeler arasında geçer, Oku'da ← → önceki/sonraki bölüm, Esc açık sayfayı kapatır.
+- **PDF ve görseller:** Bilgisayarda doğrudan İndirilenler klasörüne iner.
+- Bilgisayardaki notlar telefondakilerden ayrıdır; her cihaz kendi verisini tutar.
+
 ## Bilmen gerekenler
 
 - **Veriler:** Notlar, dualar ve ilerleme yalnızca o telefonda saklanır. Ana ekrandaki simgeyi silersen bu veriler de silinir.
